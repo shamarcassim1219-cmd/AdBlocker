@@ -252,6 +252,11 @@ object I18n {
             "While device admin is on, the app cannot be uninstalled until you turn this off. You can turn it off any time here or in Settings > Device admin apps.",
             "Device admin ஆன் இருக்கும் வரை, இதை ஆஃப் செய்யாமல் ஆப்பை uninstall செய்ய முடியாது. எப்போது வேண்டுமானாலும் இங்கே அல்லது Settings > Device admin apps இல் ஆஃப் செய்யலாம்."
         ),
+        "lock_on_note" to arrayOf(
+            "Uninstall ආරක්ෂාව ඔන්. මෙතනින් off කරන්න බෑ. Off කරන්න ඕන නම් Phone Settings > Security > Device admin apps වලින් AdBlocker off කරන්න.",
+            "Uninstall protection is on. It cannot be turned off here. To turn it off, go to Phone Settings > Security > Device admin apps and disable AdBlocker.",
+            "Uninstall பாதுகாப்பு ஆன். இங்கே ஆஃப் செய்ய முடியாது. Phone Settings > Security > Device admin apps இல் AdBlocker ஐ ஆஃப் செய்யவும்."
+        ),
         "lock_disable_warn" to arrayOf(
             "මේක off කළොත් app එක uninstall කරන්න පුළුවන් වෙනවා.",
             "Turning this off will allow the app to be uninstalled.",

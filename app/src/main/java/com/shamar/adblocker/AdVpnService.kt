@@ -162,26 +162,39 @@ class AdVpnService : VpnService() {
             try { synchronized(out) { out.write(wrap(p, ihl, r)) } } catch (e: Exception) {}
         } else {
             pool.execute {
+                val prefs = getSharedPreferences("ab", MODE_PRIVATE)
+                val sel = prefs.getInt("dns", 0)
+                // Try the user's chosen resolver first, then silently fall through the others
+                // if it doesn't answer (bad network config, ISP interference, etc). This fixes
+                // "this site can't be reached" without the user having to open Settings.
+                val order = (listOf(sel) + DNS_SETS.indices.filter { it != sel }).filter { it in DNS_SETS.indices }
                 var resp: ByteArray? = null
-                val sel = getSharedPreferences("ab", MODE_PRIVATE).getInt("dns", 0)
-                val upstream = DNS_SETS[if (sel in DNS_SETS.indices) sel else 0]
-                for (up in upstream) {
-                    try {
-                        val s = DatagramSocket()
+                var workingIdx = -1
+                for (idx in order) {
+                    for (up in DNS_SETS[idx]) {
                         try {
-                            protect(s)
-                            s.soTimeout = 3000
-                            s.send(DatagramPacket(dns, dns.size, InetAddress.getByName(up), 53))
-                            val rb = ByteArray(4096)
-                            val rp = DatagramPacket(rb, rb.size)
-                            s.receive(rp)
-                            resp = rb.copyOf(rp.length)
-                        } finally {
-                            s.close()
+                            val s = DatagramSocket()
+                            try {
+                                protect(s)
+                                s.soTimeout = 2500
+                                s.send(DatagramPacket(dns, dns.size, InetAddress.getByName(up), 53))
+                                val rb = ByteArray(4096)
+                                val rp = DatagramPacket(rb, rb.size)
+                                s.receive(rp)
+                                resp = rb.copyOf(rp.length)
+                            } finally {
+                                s.close()
+                            }
+                        } catch (e: Exception) {
                         }
-                    } catch (e: Exception) {
+                        if (resp != null) { workingIdx = idx; break }
                     }
                     if (resp != null) break
+                }
+                // If a resolver other than the saved one answered, remember it so the app
+                // keeps using a working DNS instead of failing again on the next request.
+                if (workingIdx >= 0 && workingIdx != sel) {
+                    prefs.edit().putInt("dns", workingIdx).apply()
                 }
                 val r = resp
                 if (r != null) {

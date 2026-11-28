@@ -457,6 +457,9 @@ class MainActivity : Activity() {
         (lockSwitch.parent as? ViewGroup)?.removeView(lockSwitch)
         lk.addView(lockSwitch, lp(10))
         lk.addView(label(t("lock_desc"), 12f, MUTED), lp(4))
+        (lockNote.parent as? ViewGroup)?.removeView(lockNote)
+        lk.addView(lockNote, lp(8))
+        syncLockSwitch()
         c.addView(lk, lp(12))
 
         val g = card()
@@ -480,9 +483,16 @@ class MainActivity : Activity() {
 
     private val lockSwitch by lazy { Switch(this) }
 
+    private val lockNote by lazy { label(t("lock_on_note"), 12f, MUTED) }
+
     private fun syncLockSwitch() {
+        val on = isAdminOn()
         lockSwitch.setOnCheckedChangeListener(null)
-        lockSwitch.isChecked = isAdminOn()
+        lockSwitch.isChecked = on
+        // Once protection is on, the in-app switch is greyed out and cannot be turned off here.
+        lockSwitch.isEnabled = !on
+        lockSwitch.alpha = if (on) 0.4f else 1f
+        lockNote.visibility = if (on) View.VISIBLE else View.GONE
         lockSwitch.setOnCheckedChangeListener { _, ch ->
             if (ch && !isAdminOn()) {
                 val i = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
