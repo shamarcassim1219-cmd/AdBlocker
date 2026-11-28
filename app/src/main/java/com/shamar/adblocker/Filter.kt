@@ -25,6 +25,13 @@ object Filter {
         "https://raw.githubusercontent.com/AdguardTeam/FiltersRegistry/master/filters/filter_11_Mobile/filter.txt"
     )
 
+    // Extra lists used by "Family safe mode" (adult + gambling sites)
+    private val FAMILY_SOURCES = listOf(
+        "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts",
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/hosts/nsfw.txt",
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/hosts/gambling.txt"
+    )
+
     // DoH providers: blocking them forces browsers to fall back to the normal (filtered) DNS.
     // use-application-dns.net is Firefox's "canary" domain: NXDOMAIN makes Firefox turn DoH off.
     val DOH = hashSetOf(
@@ -71,8 +78,14 @@ object Filter {
     fun level(ctx: Context): Int =
         ctx.getSharedPreferences("ab", Context.MODE_PRIVATE).getInt("level", LEVEL_STANDARD)
 
-    private fun sources(ctx: Context): List<String> =
-        if (level(ctx) == LEVEL_STRONG) BASE_SOURCES + STRONG_SOURCES else BASE_SOURCES
+    private fun sources(ctx: Context): List<String> {
+        var l = BASE_SOURCES
+        if (level(ctx) == LEVEL_STRONG) l = l + STRONG_SOURCES
+        if (ctx.getSharedPreferences("ab", Context.MODE_PRIVATE).getBoolean("family", false)) {
+            l = l + FAMILY_SOURCES
+        }
+        return l
+    }
 
     @Synchronized
     fun ensureLoaded(ctx: Context) {

@@ -29,15 +29,12 @@ import java.util.Locale
 
 class MainActivity : Activity() {
 
-    private val BG = 0xFF0B1220.toInt()
-    private val CARD = 0xFF131C2E.toInt()
-    private val FIELD = 0xFF0B1220.toInt()
-    private val GREEN = 0xFF22C55E.toInt()
-    private val GREEN_DARK = 0xFF15803D.toInt()
-    private val RED = 0xFFEF4444.toInt()
-    private val SLATE = 0xFF334155.toInt()
-    private val TXT = 0xFFE5E7EB.toInt()
-    private val MUTED = 0xFF94A3B8.toInt()
+    private val GREEN = Glass.MINT
+    private val GREEN_DARK = 0xFF0FA38A.toInt()   // also marks "primary" pills
+    private val RED = Glass.DANGER
+    private val SLATE = 0x33FFFFFF                 // faint glass (bar track, "secondary" pills)
+    private val TXT = Glass.TXT
+    private val MUTED = Glass.MUTED
     private val WHITE = 0xFFFFFFFF.toInt()
     private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     private val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -56,6 +53,7 @@ class MainActivity : Activity() {
     private lateinit var allowedNum: TextView
     private lateinit var totalNum: TextView
     private lateinit var pctNum: TextView
+    private lateinit var savedNum: TextView
     private lateinit var listInfo: TextView
     private lateinit var barRed: View
     private lateinit var barGreen: View
@@ -104,7 +102,7 @@ class MainActivity : Activity() {
         t.text = s
         t.textSize = size
         t.setTextColor(color)
-        if (bold) t.setTypeface(t.typeface, Typeface.BOLD)
+        if (bold) t.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         return t
     }
 
@@ -117,15 +115,15 @@ class MainActivity : Activity() {
     private fun card(): LinearLayout {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
-        c.background = shape(CARD, 18)
+        c.background = Glass.glass(this, 22)
         c.setPadding(dp(18), dp(16), dp(18), dp(16))
         return c
     }
 
     private fun pill(text: String, color: Int, onClick: () -> Unit): TextView {
-        val t = label(text, 14f, WHITE, true)
+        val t = label(text, 14f, TXT, true)
         t.gravity = Gravity.CENTER
-        t.background = shape(color, 12)
+        t.background = if (color == GREEN_DARK) Glass.tint(this, GREEN, 14) else Glass.glass(this, 14, true)
         t.setPadding(dp(16), dp(12), dp(16), dp(12))
         t.setOnClickListener { onClick() }
         return t
@@ -154,7 +152,6 @@ class MainActivity : Activity() {
 
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(BG)
 
         val frame = FrameLayout(this)
         root.addView(frame, lp(0, MATCH, 0, 1f))
@@ -164,19 +161,25 @@ class MainActivity : Activity() {
 
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
-        nav.setBackgroundColor(CARD)
+        nav.background = Glass.glass(this, 26, true)
+        nav.setPadding(dp(6), dp(6), dp(6), dp(6))
         val names = listOf(t("nav_home"), t("nav_activity"), t("nav_browser"), t("nav_settings"))
         for (i in names.indices) {
             val nt = label(names[i], 12f, MUTED, true)
             nt.gravity = Gravity.CENTER
-            nt.setPadding(0, dp(14), 0, dp(14))
+            nt.setPadding(0, dp(12), 0, dp(12))
             nt.setOnClickListener { showPage(i) }
             navItems.add(nt)
             nav.addView(nt, lp(0, 0, WRAP, 1f))
         }
-        root.addView(nav, lp(0, MATCH, WRAP))
+        val np = lp(0, MATCH, WRAP)
+        np.setMargins(dp(14), dp(4), dp(14), dp(12))
+        root.addView(nav, np)
 
-        setContentView(root)
+        val stack = FrameLayout(this)
+        stack.addView(GlassBackground(this), FrameLayout.LayoutParams(MATCH, MATCH))
+        stack.addView(root, FrameLayout.LayoutParams(MATCH, MATCH))
+        setContentView(stack)
         showPage(0)
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -214,7 +217,10 @@ class MainActivity : Activity() {
     private fun showPage(n: Int) {
         page = n
         for (i in pages.indices) pages[i].visibility = if (i == n) View.VISIBLE else View.GONE
-        for (i in navItems.indices) navItems[i].setTextColor(if (i == n) GREEN else MUTED)
+        for (i in navItems.indices) {
+            navItems[i].setTextColor(if (i == n) GREEN else MUTED)
+            navItems[i].background = if (i == n) Glass.tint(this, GREEN, 20) else null
+        }
         seenVersion = -1
         if (n == 2) browser.ensureStarted()
     }
@@ -242,7 +248,8 @@ class MainActivity : Activity() {
 
         val s = card()
         s.addView(label(t("blocked_req"), 13f, MUTED))
-        bigNum = label("0", 40f, RED, true)
+        bigNum = label("0", 46f, RED, true)
+        bigNum.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         s.addView(bigNum, lp(2))
         val bar = LinearLayout(this)
         bar.orientation = LinearLayout.HORIZONTAL
@@ -264,6 +271,10 @@ class MainActivity : Activity() {
         row.addView(miniStat(t("total_req"), totalNum), lp(0, 0, WRAP, 1f))
         row.addView(miniStat(t("block_rate"), pctNum), lp(0, 0, WRAP, 1f))
         s.addView(row, lp(16))
+        s.addView(label(t("data_saved"), 13f, MUTED), lp(18))
+        savedNum = label("0 KB", 22f, GREEN, true)
+        s.addView(savedNum, lp(2))
+        s.addView(label(t("data_saved_note"), 11f, MUTED), lp(2))
         c.addView(s, lp(24))
 
         val l = card()
@@ -336,12 +347,42 @@ class MainActivity : Activity() {
         val lg = card()
         lg.addView(label(t("lang_title"), 16f, TXT, true))
         lg.addView(label(t("lang_desc"), 12f, MUTED), lp(4))
-        lg.addView(choiceRow(I18n.NAMES, I18n.lang) { i ->
-            if (i != I18n.lang) {
-                I18n.save(this, i)
-                recreate()
+        val langAdapter = object : android.widget.ArrayAdapter<String>(
+            this, android.R.layout.simple_spinner_item, I18n.NAMES
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent) as TextView
+                v.setTextColor(TXT)
+                v.textSize = 16f
+                return v
             }
-        }, lp(10))
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getDropDownView(position, convertView, parent) as TextView
+                v.setTextColor(TXT)
+                v.textSize = 16f
+                v.setPadding(dp(16), dp(14), dp(16), dp(14))
+                return v
+            }
+        }
+        langAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        val langSpinner = android.widget.Spinner(this)
+        langSpinner.adapter = langAdapter
+        langSpinner.setSelection(I18n.lang)
+        langSpinner.background = Glass.glass(this, 14, true)
+        langSpinner.setPopupBackgroundDrawable(Glass.popup(this, 14))
+        langSpinner.setPadding(dp(8), dp(8), dp(8), dp(8))
+        langSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
+                if (pos != I18n.lang) {
+                    I18n.save(this@MainActivity, pos)
+                    recreate()
+                }
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+        lg.addView(langSpinner, lp(10))
         c.addView(lg, lp(16))
 
         // protection level
@@ -364,6 +405,37 @@ class MainActivity : Activity() {
         doh.setOnCheckedChangeListener { _, ch -> prefs().edit().putBoolean("doh", ch).apply() }
         lv.addView(doh, lp(12))
         c.addView(lv, lp(12))
+
+        // family safe mode + upstream DNS
+        val ex = card()
+        ex.addView(label(t("extra_title"), 16f, TXT, true))
+        val fam = Switch(this)
+        fam.text = t("family_switch")
+        fam.setTextColor(TXT)
+        fam.isChecked = prefs().getBoolean("family", false)
+        fam.setOnCheckedChangeListener { _, ch ->
+            prefs().edit().putBoolean("family", ch).apply()
+            updateLists()
+        }
+        ex.addView(fam, lp(10))
+        ex.addView(label(t("family_desc"), 12f, MUTED), lp(4))
+        ex.addView(label(t("dns_title"), 14f, TXT, true), lp(14))
+        ex.addView(label(t("dns_desc"), 12f, MUTED), lp(4))
+        ex.addView(
+            choiceRow(listOf("Cloudflare", "Google", "Quad9", "AdGuard"), prefs().getInt("dns", 0)) { i ->
+                prefs().edit().putInt("dns", i).apply()
+                dnsRow?.let { styleChoice(it, i) }
+            }.also { dnsRow = it }, lp(8)
+        )
+        c.addView(ex, lp(12))
+
+        // data saver
+        val dsv = card()
+        dsv.addView(label(t("ds_title"), 16f, TXT, true))
+        dsv.addView(label(t("ds_desc"), 12f, MUTED), lp(4))
+        dsv.addView(prefSwitch("br_saver", t("ds_browser"), false), lp(10))
+        dsv.addView(prefSwitch("wifi_only", t("ds_wifi"), true), lp(8))
+        c.addView(dsv, lp(12))
 
         // browser shield
         val bs = card()
@@ -397,6 +469,7 @@ class MainActivity : Activity() {
     }
 
     private var levelRow: LinearLayout? = null
+    private var dnsRow: LinearLayout? = null
 
     private fun refreshChoices() {
         val r = levelRow ?: return
@@ -406,7 +479,7 @@ class MainActivity : Activity() {
     private fun styleChoice(row: LinearLayout, selected: Int) {
         for (i in 0 until row.childCount) {
             val v = row.getChildAt(i) as TextView
-            v.background = shape(if (i == selected) GREEN_DARK else SLATE, 12)
+            v.background = if (i == selected) Glass.tint(this, GREEN, 14) else Glass.glass(this, 14, true)
         }
     }
 
@@ -423,11 +496,11 @@ class MainActivity : Activity() {
         return row
     }
 
-    private fun prefSwitch(key: String, text: String): Switch {
+    private fun prefSwitch(key: String, text: String, def: Boolean = true): Switch {
         val sw = Switch(this)
         sw.text = text
         sw.setTextColor(TXT)
-        sw.isChecked = prefs().getBoolean(key, true)
+        sw.isChecked = prefs().getBoolean(key, def)
         sw.setOnCheckedChangeListener { _, ch -> prefs().edit().putBoolean(key, ch).apply() }
         return sw
     }
@@ -448,7 +521,7 @@ class MainActivity : Activity() {
         input.setHintTextColor(MUTED)
         input.setTextColor(TXT)
         input.setSingleLine()
-        input.background = shape(FIELD, 10)
+        input.background = Glass.field(this, 12)
         input.setPadding(dp(12), dp(10), dp(12), dp(10))
         row.addView(input, LinearLayout.LayoutParams(0, WRAP, 1f))
         val add = pill(t("add_btn"), GREEN_DARK) {
@@ -499,8 +572,8 @@ class MainActivity : Activity() {
     private fun styleChips() {
         for (i in chipViews.indices) {
             val sel = i == filter
-            chipViews[i].background = shape(if (sel) GREEN_DARK else CARD, 20)
-            chipViews[i].setTextColor(if (sel) WHITE else MUTED)
+            chipViews[i].background = if (sel) Glass.tint(this, GREEN, 20) else Glass.glass(this, 20)
+            chipViews[i].setTextColor(if (sel) GREEN else MUTED)
         }
     }
 
@@ -518,11 +591,11 @@ class MainActivity : Activity() {
         val r = LinearLayout(this)
         r.orientation = LinearLayout.HORIZONTAL
         r.gravity = Gravity.CENTER_VERTICAL
-        r.background = shape(CARD, 14)
+        r.background = Glass.glass(this, 18)
         r.setPadding(dp(14), dp(12), dp(14), dp(12))
 
-        val badge = label(if (e.blocked) t("badge_block") else t("badge_allow"), 11f, WHITE, true)
-        badge.background = shape(if (e.blocked) RED else GREEN_DARK, 8)
+        val badge = label(if (e.blocked) t("badge_block") else t("badge_allow"), 11f, if (e.blocked) RED else GREEN, true)
+        badge.background = Glass.tint(this, if (e.blocked) RED else GREEN, 9)
         badge.setPadding(dp(8), dp(4), dp(8), dp(4))
         r.addView(badge)
 
@@ -608,8 +681,26 @@ class MainActivity : Activity() {
         if (requestCode == 1 && resultCode == RESULT_OK) startVpn()
     }
 
+    @Suppress("DEPRECATION")
+    private fun onWifi(): Boolean {
+        return try {
+            val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            cm.allNetworks.any {
+                val c = cm.getNetworkCapabilities(it)
+                c != null && (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
+                    c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
+            }
+        } catch (e: Exception) {
+            true
+        }
+    }
+
     private fun updateLists() {
         if (updating) return
+        if (prefs().getBoolean("wifi_only", true) && !onWifi()) {
+            toast(t("ds_wifi_toast"))
+            return
+        }
         updating = true
         toast(t("updating"))
         Thread {
@@ -661,6 +752,15 @@ class MainActivity : Activity() {
         }
     }
 
+    // Rough average size of what one blocked ad/tracker request would have downloaded.
+    private val AVG_BLOCKED_BYTES = 20_000L
+
+    private fun fmtBytes(n: Long): String = when {
+        n >= 1_000_000_000L -> String.format(Locale.US, "%.2f GB", n / 1_000_000_000.0)
+        n >= 1_000_000L -> String.format(Locale.US, "%.1f MB", n / 1_000_000.0)
+        else -> (n / 1000).toString() + " KB"
+    }
+
     private fun refresh() {
         val on = AdVpnService.running
         power.on = on
@@ -675,6 +775,7 @@ class MainActivity : Activity() {
         allowedNum.text = "$a"
         totalNum.text = "$tot"
         pctNum.text = (if (tot == 0) 0 else b * 100 / tot).toString() + "%"
+        savedNum.text = fmtBytes(b.toLong() * AVG_BLOCKED_BYTES)
         setWeight(barRed, b.toFloat())
         setWeight(barGreen, a.toFloat())
 

@@ -19,7 +19,13 @@ class AdVpnService : VpnService() {
 
     companion object {
         @Volatile var running = false
-        val UPSTREAM = arrayOf("1.1.1.1", "8.8.8.8")
+        // Selectable upstream resolvers (index saved in prefs "dns")
+        val DNS_SETS = arrayOf(
+            arrayOf("1.1.1.1", "1.0.0.1"),          // Cloudflare
+            arrayOf("8.8.8.8", "8.8.4.4"),          // Google
+            arrayOf("9.9.9.9", "149.112.112.112"),  // Quad9
+            arrayOf("94.140.14.14", "94.140.15.15") // AdGuard
+        )
     }
 
     private var tun: ParcelFileDescriptor? = null
@@ -157,7 +163,9 @@ class AdVpnService : VpnService() {
         } else {
             pool.execute {
                 var resp: ByteArray? = null
-                for (up in UPSTREAM) {
+                val sel = getSharedPreferences("ab", MODE_PRIVATE).getInt("dns", 0)
+                val upstream = DNS_SETS[if (sel in DNS_SETS.indices) sel else 0]
+                for (up in upstream) {
                     try {
                         val s = DatagramSocket()
                         try {

@@ -31,190 +31,230 @@ object I18n {
         // ---- navigation ----
         "nav_home" to arrayOf("මුල් පිටුව", "Home", "முகப்பு"),
         "nav_activity" to arrayOf("ක්‍රියාකාරකම්", "Activity", "செயல்பாடு"),
-        "nav_browser" to arrayOf("බ්‍රවුසරය", "Browser", "உலாவி"),
+        "nav_browser" to arrayOf("බ්‍රවුසරය", "Browser", "பிரவுசர்"),
         "nav_settings" to arrayOf("සැකසුම්", "Settings", "அமைப்புகள்"),
 
         // ---- home ----
         "home_sub" to arrayOf(
-            "ඔබේ ෆෝන් එකේ ඇඩ් නවත්වන්න",
+            "ඔයාගේ ෆෝන් එකේ ඇඩ්ස් නවත්තමු",
             "Stop ads on your phone",
-            "உங்கள் தொலைபேசியில் விளம்பரங்களை நிறுத்துங்கள்"
+            "உங்கள் போனில் விளம்பரங்களுக்கு முற்றுப்புள்ளி வையுங்கள்"
         ),
-        "status_on" to arrayOf("ආරක්ෂාව ක්‍රියාත්මකයි", "Protection is ON", "பாதுகாப்பு இயங்குகிறது"),
-        "status_off" to arrayOf("ආරක්ෂාව නවතා ඇත", "Protection is OFF", "பாதுகாப்பு நிறுத்தப்பட்டுள்ளது"),
-        "hint_on" to arrayOf("බොත්තම ඔබා නවත්වන්න", "Tap the button to stop", "நிறுத்த பொத்தானை அழுத்தவும்"),
-        "hint_off" to arrayOf("බොත්තම ඔබා ක්‍රියාත්මක කරන්න", "Tap the button to start", "தொடங்க பொத்தானை அழுத்தவும்"),
-        "blocked_req" to arrayOf("බ්ලොක් කළ ඉල්ලීම්", "Blocked requests", "தடுக்கப்பட்ட கோரிக்கைகள்"),
-        "allowed" to arrayOf("අවසර ලත්", "Allowed", "அனுமதிக்கப்பட்டவை"),
-        "total_req" to arrayOf("මුළු ඉල්ලීම්", "Total requests", "மொத்த கோரிக்கைகள்"),
-        "block_rate" to arrayOf("බ්ලොක් අනුපාතය", "Block rate", "தடுப்பு விகிதம்"),
-        "ad_list" to arrayOf("ඇඩ් ලැයිස්තුව", "Ad list", "விளம்பரப் பட்டியல்"),
-        "update_now" to arrayOf("දැන් යාවත්කාලීන කරන්න", "Update now", "இப்போது புதுப்பிக்கவும்"),
+        "status_on" to arrayOf("ආරක්ෂාව ඔන් වෙලා තියෙනවා", "Protection is ON", "பாதுகாப்பு ஆன் ஆகியுள்ளது"),
+        "status_off" to arrayOf("ආරක්ෂාව ඕෆ් වෙලා", "Protection is OFF", "பாதுகாப்பு ஆஃப் ஆகியுள்ளது"),
+        "hint_on" to arrayOf("නවත්තන්න බටන් එක ඔබන්න", "Tap the button to stop", "நிறுத்த பட்டனைத் தட்டுங்கள்"),
+        "hint_off" to arrayOf("පටන් ගන්න බටන් එක ඔබන්න", "Tap the button to start", "தொடங்க பட்டனைத் தட்டுங்கள்"),
+        "blocked_req" to arrayOf("බ්ලොක් කරපු රික්වෙස්ට්", "Blocked requests", "தடுத்த ரிக்வெஸ்ட்கள்"),
+        "allowed" to arrayOf("ඉඩ දුන්න", "Allowed", "அனுமதித்தவை"),
+        "total_req" to arrayOf("මුළු රික්වෙස්ට්", "Total requests", "மொத்த ரிக்வெஸ்ட்கள்"),
+        "block_rate" to arrayOf("බ්ලොක් කළ ප්‍රතිශතය", "Block rate", "தடுத்த சதவீதம்"),
+        "ad_list" to arrayOf("ඇඩ් ලිස්ට් එක", "Ad list", "விளம்பர லிஸ்ட்"),
+        "update_now" to arrayOf("දැන් අප්ඩේට් කරන්න", "Update now", "இப்போதே அப்டேட் செய்"),
         "list_info" to arrayOf(
-            "ඩොමේන් {n} ක් බ්ලොක් ලැයිස්තුවේ ඇත\nයාවත්කාලීන කළේ: {d}",
+            "බ්ලොක් ලිස්ට් එකේ ඩොමේන් {n}ක් තියෙනවා\nඅන්තිමට අප්ඩේට් කළේ: {d}",
             "{n} domains in the block list\nLast updated: {d}",
-            "தடுப்புப் பட்டியலில் {n} டொமைன்கள் உள்ளன\nகடைசியாகப் புதுப்பித்தது: {d}"
+            "பிளாக் லிஸ்ட்டில் {n} டொமைன்கள் உள்ளன\nகடைசியாக அப்டேட் செய்தது: {d}"
         ),
         "list_never" to arrayOf(
-            "තවම නැත (ඇතුළත ලැයිස්තුව පමණි)",
+            "තාම අප්ඩේට් කරලා නෑ (ඇප් එකේ තියෙන ලිස්ට් එක විතරයි)",
             "Never (built-in list only)",
-            "இன்னும் இல்லை (உள்ளமைந்த பட்டியல் மட்டும்)"
+            "இன்னும் அப்டேட் செய்யவில்லை (ஆப்பில் உள்ள லிஸ்ட் மட்டும்)"
         ),
-        "tip_title" to arrayOf("ඇඩ් එකක් තවමත් පෙනෙනවාද?", "Still seeing an ad?", "இன்னும் விளம்பரம் தெரிகிறதா?"),
+        "tip_title" to arrayOf("තාමත් ඇඩ් පේනවද?", "Still seeing an ad?", "இன்னும் விளம்பரம் வருகிறதா?"),
         "tip_body" to arrayOf(
-            "ක්‍රියාකාරකම් පිටුවට ගොස් ඒ ඩොමේන් එක තට්ටු කරන්න. එය අවසර දුන්නේ ඇයි කියා පෙන්වයි. අවශ්‍ය නම් එතැනින්ම බ්ලොක් කළ හැක.\n\nවෙබ් අඩවි වල බැනර් ඇඩ් සඳහා 'බ්‍රවුසරය' පිටුව භාවිතා කරන්න.",
+            "ක්‍රියාකාරකම් පිටුවට ගිහින් අදාළ ඩොමේන් එක ටැප් කරන්න. ඒක ඇයි ඉඩ දුන්නේ කියලා පෙන්නනවා, ඕනේ නම් එතනින්ම බ්ලොක් කරන්නත් පුළුවන්.\n\nවෙබ්සයිට් වල තියෙන බැනර් ඇඩ්ස් වලට 'බ්‍රවුසරය' පිටුව පාවිච්චි කරන්න.",
             "Open the Activity tab and tap that domain. It shows why it was allowed, and you can block it from there.\n\nFor banner ads on websites, use the Browser tab.",
-            "செயல்பாடு தாவலைத் திறந்து அந்த டொமைனைத் தட்டவும். ஏன் அனுமதிக்கப்பட்டது என்பதைக் காட்டும்; அங்கிருந்தே தடுக்கலாம்.\n\nவலைத்தளங்களில் உள்ள பேனர் விளம்பரங்களுக்கு 'உலாவி' தாவலைப் பயன்படுத்தவும்."
+            "செயல்பாடு டேப்புக்குப் போய் அந்த டொமைனைத் தட்டுங்கள். ஏன் அனுமதித்தது என்று காட்டும்; வேண்டுமென்றால் அங்கேயே பிளாக் செய்துவிடலாம்.\n\nவெப்சைட்களில் வரும் பேனர் விளம்பரங்களுக்கு 'பிரவுசர்' டேப்பைப் பயன்படுத்துங்கள்."
         ),
 
         // ---- activity ----
         "act_title" to arrayOf("ක්‍රියාකාරකම්", "Activity", "செயல்பாடு"),
         "act_sub" to arrayOf(
-            "ඩොමේන් එකක් තට්ටු කර හේතුව බලන්න",
+            "හේතුව බලන්න ඩොමේන් එකක් ටැප් කරන්න",
             "Tap a domain to see the reason",
-            "காரணத்தைக் காண ஒரு டொமைனைத் தட்டவும்"
+            "காரணத்தைப் பார்க்க ஒரு டொமைனைத் தட்டுங்கள்"
         ),
         "chip_all" to arrayOf("සියල්ල", "All", "அனைத்தும்"),
-        "chip_blocked" to arrayOf("බ්ලොක් වූ", "Blocked", "தடுக்கப்பட்டவை"),
-        "chip_allowed" to arrayOf("අවසර ලත්", "Allowed", "அனுமதிக்கப்பட்டவை"),
+        "chip_blocked" to arrayOf("බ්ලොක් කළ", "Blocked", "தடுத்தவை"),
+        "chip_allowed" to arrayOf("ඉඩ දුන්", "Allowed", "அனுமதித்தவை"),
         "log_empty" to arrayOf(
-            "තවම ක්‍රියාකාරකම් නැත.\nආරක්ෂාව ක්‍රියාත්මක කර වෙබ් අඩවියක් බලන්න.",
+            "තාම මොකුත් නෑ.\nආරක්ෂාව ඔන් කරලා වෙබ්සයිට් එකක් බලන්න.",
             "No activity yet.\nTurn protection on and open a website.",
-            "இன்னும் செயல்பாடு இல்லை.\nபாதுகாப்பை இயக்கி ஒரு வலைத்தளத்தைத் திறக்கவும்."
+            "இன்னும் எதுவும் இல்லை.\nபாதுகாப்பை ஆன் செய்துவிட்டு ஒரு வெப்சைட்டைத் திறந்து பாருங்கள்."
         ),
         "badge_block" to arrayOf("බ්ලොක්", "BLOCK", "தடை"),
-        "badge_allow" to arrayOf("අවසර", "ALLOW", "அனுமதி"),
+        "badge_allow" to arrayOf("ඉඩ", "ALLOW", "அனுமதி"),
         "status_label" to arrayOf("තත්ත්වය", "Status", "நிலை"),
-        "blocked_word" to arrayOf("බ්ලොක් කළා", "Blocked", "தடுக்கப்பட்டது"),
-        "allowed_word" to arrayOf("අවසර දුන්නා", "Allowed", "அனுமதிக்கப்பட்டது"),
+        "blocked_word" to arrayOf("බ්ලොක් කළා", "Blocked", "தடுத்தது"),
+        "allowed_word" to arrayOf("ඉඩ දුන්නා", "Allowed", "அனுமதித்தது"),
         "reason_label" to arrayOf("හේතුව", "Reason", "காரணம்"),
-        "rule_label" to arrayOf("ගැලපුණු රීතිය", "Matched rule", "பொருந்திய விதி"),
+        "rule_label" to arrayOf("ගැලපුණු රූල් එක", "Matched rule", "பொருந்திய ரூல்"),
 
         // ---- reasons (stored as keys) ----
-        "r_list" to arrayOf("ඇඩ් ලැයිස්තුවේ ඇත", "In the ad list", "விளம்பரப் பட்டியலில் உள்ளது"),
-        "r_custom" to arrayOf("ඔබේ බ්ලොක් ලැයිස්තුවේ ඇත", "In your block list", "உங்கள் தடுப்புப் பட்டியலில் உள்ளது"),
+        "r_list" to arrayOf("ඇඩ් ලිස්ට් එකේ තියෙනවා", "In the ad list", "விளம்பர லிஸ்ட்டில் உள்ளது"),
+        "r_custom" to arrayOf("ඔයාගේ බ්ලොක් ලිස්ට් එකේ තියෙනවා", "In your block list", "உங்கள் பிளாக் லிஸ்ட்டில் உள்ளது"),
         "r_doh" to arrayOf(
-            "ආරක්ෂිත DNS මග හැරීම නවත්වන ලදී",
+            "සුරක්ෂිත DNS මගහැරීම නැවැත්වුවා",
             "Secure-DNS bypass stopped",
             "பாதுகாப்பான DNS தவிர்ப்பு நிறுத்தப்பட்டது"
         ),
-        "r_white" to arrayOf("ඔබේ අවසර ලැයිස්තුවේ ඇත", "In your allow list", "உங்கள் அனுமதிப் பட்டியலில் உள்ளது"),
-        "r_none" to arrayOf("කිසිම ඇඩ් ලැයිස්තුවක නැත", "Not in any ad list", "எந்த விளம்பரப் பட்டியலிலும் இல்லை"),
-        "r_pattern" to arrayOf("ඇඩ් URL රටාවක් ගැලපුණා", "Matched an ad URL pattern", "விளம்பர URL வடிவம் பொருந்தியது"),
+        "r_white" to arrayOf("ඔයාගේ ඉඩ දෙන ලිස්ට් එකේ තියෙනවා", "In your allow list", "உங்கள் அனுமதி லிஸ்ட்டில் உள்ளது"),
+        "r_none" to arrayOf("කිසිම ඇඩ් ලිස්ට් එකක නෑ", "Not in any ad list", "எந்த விளம்பர லிஸ்ட்டிலும் இல்லை"),
+        "r_pattern" to arrayOf("ඇඩ් එකක URL රටාවකට ගැලපුණා", "Matched an ad URL pattern", "விளம்பர URL வடிவத்துடன் பொருந்தியது"),
 
         // ---- entry detail ----
         "d_none" to arrayOf(
-            "මෙම ඩොමේන් එක කිසිම ඇඩ් ලැයිස්තුවක නොමැති නිසා සාමාන්‍ය අඩවියක් ලෙස සලකා අවසර දුන්නා. මෙය ඇඩ් එකක් නම් 'බ්ලොක් කරන්න' ඔබන්න.",
+            "මේ ඩොමේන් එක කිසිම ඇඩ් ලිස්ට් එකක නැති නිසා සාමාන්‍ය සයිට් එකක් විදිහට සලකලා ඉඩ දුන්නා. මේක ඇඩ් එකක් නම් 'බ්ලොක් කරන්න' ඔබන්න.",
             "This domain is not in any ad list, so it was treated as a normal site and allowed. If it is an ad, tap 'Block'.",
-            "இந்த டொமைன் எந்த விளம்பரப் பட்டியலிலும் இல்லாததால் சாதாரண தளமாகக் கருதி அனுமதிக்கப்பட்டது. இது விளம்பரம் என்றால் 'தடு' என்பதைத் தட்டவும்."
+            "இந்த டொமைன் எந்த விளம்பர லிஸ்ட்டிலும் இல்லாததால் சாதாரண சைட்டாக எடுத்துக்கொண்டு அனுமதித்தது. இது விளம்பரம்தான் என்றால் 'தடு' என்பதைத் தட்டுங்கள்."
         ),
         "d_white" to arrayOf(
-            "ඔබම අවසර දුන් ඩොමේන් එකක් නිසා බ්ලොක් නොකළා.",
+            "මේක ඔයා ඉඩ දීලා තියෙන ඩොමේන් එකක් නිසා බ්ලොක් කළේ නෑ.",
             "It is in your allow list, so it was not blocked.",
-            "நீங்களே அனுமதித்த டொமைன் என்பதால் தடுக்கப்படவில்லை."
+            "இது நீங்களே அனுமதித்த டொமைன், அதனால் தடுக்கவில்லை."
         ),
         "d_custom" to arrayOf(
-            "ඔබම බ්ලොක් ලැයිස්තුවට දැමූ ඩොමේන් එකක්.",
+            "මේක ඔයාම බ්ලොක් ලිස්ට් එකට දාපු ඩොමේන් එකක්.",
             "A domain you added to your own block list.",
-            "நீங்களே உங்கள் தடுப்புப் பட்டியலில் சேர்த்த டொமைன்."
+            "இது நீங்களே உங்கள் பிளாக் லிஸ்ட்டில் சேர்த்த டொமைன்."
         ),
         "d_doh" to arrayOf(
-            "බ්‍රවුසරය ඇඩ් බ්ලොක් මග හැර යාම වැළැක්වීමට මෙම DNS සේවාව නවත්වා ඇත.",
+            "බ්‍රවුසරය ඇඩ් බ්ලොකර් එක මගහැරලා යන එක නවත්තන්න මේ DNS සේවාව බ්ලොක් කරලා තියෙන්නේ.",
             "This DNS service is blocked so the browser cannot bypass ad blocking.",
-            "உலாவி விளம்பரத் தடுப்பைத் தவிர்க்காமல் இருக்க இந்த DNS சேவை தடுக்கப்பட்டுள்ளது."
+            "பிரவுசர் விளம்பரத் தடுப்பைத் தாண்டிப் போகாமல் இருக்க, இந்த DNS சேவை தடுக்கப்பட்டுள்ளது."
         ),
         "d_list" to arrayOf(
-            "මෙය ඇඩ්/ට්‍රැකර් ලැයිස්තුවක ඇත. නිවැරදි අඩවියක් කැඩෙනවා නම් 'අවසර දෙන්න' ඔබන්න.",
+            "මේක ඇඩ්/ට්‍රැකර් ලිස්ට් එකක තියෙනවා. හොඳ සයිට් එකක් වැඩ නැති වුණොත් 'ඉඩ දෙන්න' ඔබන්න.",
             "It is in an ad/tracker list. If a good site breaks, tap 'Allow'.",
-            "இது விளம்பர/டிராக்கர் பட்டியலில் உள்ளது. நல்ல தளம் உடைந்தால் 'அனுமதி' என்பதைத் தட்டவும்."
+            "இது விளம்பர/டிராக்கர் லிஸ்ட்டில் உள்ளது. நல்ல சைட் வேலை செய்யாவிட்டால் 'அனுமதி' என்பதைத் தட்டுங்கள்."
         ),
         "d_pattern" to arrayOf(
-            "මෙම ඉල්ලීමේ URL එක ඇඩ් එකක රටාවකට ගැලපුණා.",
+            "මේ රික්වෙස්ට් එකේ URL එක සාමාන්‍ය ඇඩ් එකක රටාවකට ගැලපුණා.",
             "The URL of this request matched a typical ad pattern.",
-            "இந்தக் கோரிக்கையின் URL ஒரு விளம்பர வடிவத்துடன் பொருந்தியது."
+            "இந்த ரிக்வெஸ்ட்டின் URL வழக்கமான விளம்பர வடிவத்துடன் பொருந்தியது."
         ),
         "close" to arrayOf("වසන්න", "Close", "மூடு"),
-        "btn_allow" to arrayOf("අවසර දෙන්න", "Allow", "அனுமதி"),
-        "btn_unlist" to arrayOf("ලැයිස්තුවෙන් ඉවත් කරන්න", "Remove from list", "பட்டியலிலிருந்து நீக்கு"),
-        "btn_unallow" to arrayOf("අවසරය ඉවත් කරන්න", "Remove allow", "அனுமதியை நீக்கு"),
+        "btn_allow" to arrayOf("ඉඩ දෙන්න", "Allow", "அனுமதி"),
+        "btn_unlist" to arrayOf("ලිස්ට් එකෙන් අයින් කරන්න", "Remove from list", "லிஸ்ட்டிலிருந்து நீக்கு"),
+        "btn_unallow" to arrayOf("ඉඩ දීම අයින් කරන්න", "Remove allow", "அனுமதியை நீக்கு"),
         "btn_block" to arrayOf("බ්ලොක් කරන්න", "Block", "தடு"),
-        "saved" to arrayOf("සුරැකිණි", "Saved", "சேமிக்கப்பட்டது"),
+        "saved" to arrayOf("සේව් වුණා", "Saved", "சேமித்தாச்சு"),
 
         // ---- settings ----
         "set_title" to arrayOf("සැකසුම්", "Settings", "அமைப்புகள்"),
         "lang_title" to arrayOf("භාෂාව", "Language", "மொழி"),
-        "lang_desc" to arrayOf("යෙදුමේ භාෂාව තෝරන්න", "Choose the app language", "செயலியின் மொழியைத் தேர்ந்தெடுக்கவும்"),
+        "lang_desc" to arrayOf("ඇප් එකේ භාෂාව තෝරන්න", "Choose the app language", "ஆப்பின் மொழியைத் தேர்ந்தெடுங்கள்"),
         "level_title" to arrayOf("ආරක්ෂණ මට්ටම", "Protection level", "பாதுகாப்பு நிலை"),
         "level_desc" to arrayOf(
-            "ශක්තිමත් මට්ටම වැඩි ඇඩ් ලැයිස්තු හා දැඩි URL රටා භාවිතා කරයි. කලාතුරකින් සමහර අඩවි කැඩිය හැක.",
+            "ශක්තිමත් මට්ටමේදී ලොකු ඇඩ් ලිස්ට් සහ දැඩි URL රටා පාවිච්චි කරනවා. කලාතුරකින් සමහර සයිට් වැඩ නැති වෙන්න පුළුවන්.",
             "Strong uses larger ad lists and stricter URL patterns. It may rarely break a site.",
-            "வலுவான நிலை பெரிய விளம்பரப் பட்டியல்களையும் கடுமையான URL வடிவங்களையும் பயன்படுத்தும். அரிதாக சில தளங்கள் உடையலாம்."
+            "வலுவான நிலையில் பெரிய விளம்பர லிஸ்ட்களும் கடுமையான URL வடிவங்களும் பயன்படுத்தப்படும். அரிதாக சில சைட்கள் வேலை செய்யாமல் போகலாம்."
         ),
-        "level_std" to arrayOf("සාමාන්‍ය", "Standard", "சாதாரண"),
-        "level_strong" to arrayOf("ශක්තිමත්", "Strong", "வலுவான"),
+        "level_std" to arrayOf("සාමාන්‍ය", "Standard", "சாதாரணம்"),
+        "level_strong" to arrayOf("ශක්තිමත්", "Strong", "வலுவானது"),
         "doh_switch" to arrayOf(
-            "ආරක්ෂිත DNS (DoH) මග හැරීම නවත්වන්න",
+            "සුරක්ෂිත DNS (DoH) මගහැරීම නවත්වන්න",
             "Block secure-DNS (DoH) bypass",
             "பாதுகாப்பான DNS (DoH) தவிர்ப்பைத் தடு"
         ),
-        "shield_title" to arrayOf("බ්‍රවුසර ආරක්ෂණය", "Browser shield", "உலாவிப் பாதுகாப்பு"),
+        "shield_title" to arrayOf("බ්‍රවුසර ආරක්ෂණය", "Browser shield", "பிரவுசர் பாதுகாப்பு"),
         "shield_desc" to arrayOf(
-            "මේවා 'බ්‍රවුසරය' පිටුවට පමණක් බලපායි. වෙනස් කළ පසු පිටුව නැවත පූරණය කරන්න.",
+            "මේවා බලපාන්නේ 'බ්‍රවුසරය' පිටුවට විතරයි. වෙනස් කළාට පස්සේ පිටුව රීලෝඩ් කරන්න.",
             "These apply to the Browser tab only. Reload the page after changing them.",
-            "இவை 'உலாவி' தாவலுக்கு மட்டுமே பொருந்தும். மாற்றிய பின் பக்கத்தை மீண்டும் ஏற்றவும்."
+            "இவை 'பிரவுசர்' டேப்புக்கு மட்டுமே பொருந்தும். மாற்றிய பின் பக்கத்தை ரீலோட் செய்யுங்கள்."
         ),
-        "br_cosmetic" to arrayOf("බැනර් ඇඩ් සඟවන්න", "Hide banner ads", "பேனர் விளம்பரங்களை மறை"),
+        "br_cosmetic" to arrayOf("බැනර් ඇඩ්ස් හංගන්න", "Hide banner ads", "பேனர் விளம்பரங்களை மறை"),
         "br_anti" to arrayOf(
-            "Anti-adblock බාධක මග හරින්න",
+            "Anti-adblock බාධා මගහරින්න",
             "Bypass anti-adblock walls",
-            "Anti-adblock தடைகளைத் தவிர்"
+            "Anti-adblock தடைகளைத் தாண்டு"
         ),
         "br_popup" to arrayOf(
-            "පොප්-අප් හා යළි-යොමු වීම් නවත්වන්න",
+            "පොප්-අප් සහ රීඩිරෙක්ට් නවත්වන්න",
             "Block pop-ups & redirects",
-            "பாப்-அப்கள் மற்றும் திசைமாற்றங்களைத் தடு"
+            "பாப்-அப், ரீடைரக்ட்களைத் தடு"
         ),
-        "white_title" to arrayOf("අවසර ලැයිස්තුව", "Allow list", "அனுமதிப் பட்டியல்"),
+        "white_title" to arrayOf("ඉඩ දෙන ලිස්ට් එක", "Allow list", "அனுமதி லிஸ்ட்"),
         "white_desc" to arrayOf(
-            "මෙම ඩොමේන් කිසිදා බ්ලොක් නොකරයි (උප ඩොමේන් ද)",
+            "මේ ඩොමේන් කවදාවත් බ්ලොක් කරන්නේ නෑ (සබ්ඩොමේන් ඇතුළුව)",
             "These domains are never blocked (subdomains too)",
-            "இந்த டொமைன்கள் ஒருபோதும் தடுக்கப்படாது (துணை டொமைன்களும்)"
+            "இந்த டொமைன்கள் எப்போதும் தடுக்கப்படாது (சப்டொமைன்களும்)"
         ),
-        "custom_title" to arrayOf("මගේ බ්ලොක් ලැයිස්තුව", "My block list", "என் தடுப்புப் பட்டியல்"),
+        "custom_title" to arrayOf("මගේ බ්ලොක් ලිස්ට් එක", "My block list", "என் பிளாக் லிஸ்ட்"),
         "custom_desc" to arrayOf(
-            "මෙම ඩොමේන් සැමවිටම බ්ලොක් කරයි",
+            "මේ ඩොමේන් හැමවෙලේම බ්ලොක් කරනවා",
             "These domains are always blocked",
             "இந்த டொமைன்கள் எப்போதும் தடுக்கப்படும்"
         ),
-        "startup_title" to arrayOf("ආරම්භය හා ඇප්", "Startup & apps", "தொடக்கம் & செயலிகள்"),
+        "data_saved" to arrayOf("ඉතුරු කළ ඩේටා (ආසන්න අගයක්)", "Data saved (estimate)", "மிச்சப்படுத்திய டேட்டா (மதிப்பீடு)"),
+        "data_saved_note" to arrayOf(
+            "බ්ලොක් කළ රික්වෙස්ට් අනුව දාපු ආසන්න අගයක් විතරයි",
+            "Approximate, based on blocked requests",
+            "தடுத்த ரிக்வெஸ்ட்களை வைத்துப் போட்ட தோராயக் கணக்கு"
+        ),
+        "extra_title" to arrayOf("අමතර ආරක්ෂාව", "Extra protection", "கூடுதல் பாதுகாப்பு"),
+        "family_switch" to arrayOf("ෆැමිලි සේෆ් මෝඩ් එක", "Family safe mode", "ஃபேமிலி சேஃப் மோட்"),
+        "family_desc" to arrayOf(
+            "වැඩිහිටි සහ ඔට්ටු/ජුවා අඩවි බ්ලොක් කරනවා",
+            "Blocks adult and gambling sites",
+            "வயதுவந்தோர், சூதாட்ட சைட்களைத் தடுக்கும்"
+        ),
+        "dns_title" to arrayOf("DNS සර්වර් එක", "DNS server", "DNS சர்வர்"),
+        "dns_desc" to arrayOf(
+            "ඇඩ් නොවන රික්වෙස්ට් යවන්න පාවිච්චි කරන DNS එක තෝරන්න",
+            "Choose the DNS used for allowed requests",
+            "அனுமதிக்கப்பட்ட ரிக்வெஸ்ட்களுக்கு எந்த DNS-ஐப் பயன்படுத்த வேண்டும் என்று தேர்ந்தெடுங்கள்"
+        ),
+        "ds_title" to arrayOf("ඩේටා ඉතිරි කරන්න", "Data saver", "டேட்டாவைச் சேமியுங்கள்"),
+        "ds_desc" to arrayOf(
+            "මොබයිල් ඩේටා පැකේජ් එක ඉක්මනට ඉවර වෙන එක අඩු කරගන්න.",
+            "Helps your mobile data last longer.",
+            "மொபைல் டேட்டா சீக்கிரம் தீர்ந்துபோவதைக் குறைக்க உதவும்."
+        ),
+        "ds_browser" to arrayOf(
+            "බ්‍රවුසරයේ පින්තූර, වීඩියෝ, ෆොන්ට් ලෝඩ් කරන්න එපා",
+            "In the Browser tab, don't load images, videos and web fonts",
+            "பிரவுசரில் படங்கள், வீடியோ, ஃபாண்ட்களை லோட் செய்யாதே"
+        ),
+        "ds_wifi" to arrayOf(
+            "ඇඩ් ලිස්ට් අප්ඩේට් කරන්නේ Wi-Fi තියෙනකොට විතරයි",
+            "Update ad lists on Wi-Fi only",
+            "விளம்பர லிஸ்ட்டை Wi-Fi இருக்கும்போது மட்டும் அப்டேட் செய்"
+        ),
+        "ds_wifi_toast" to arrayOf(
+            "Wi-Fi නෑ. ඩේටා ඉතිරි කරන්න අප්ඩේට් එක නැවැත්තුවා",
+            "No Wi-Fi. Update skipped to save mobile data",
+            "Wi-Fi இல்லை. டேட்டாவைச் சேமிக்க அப்டேட்டை நிறுத்திவிட்டேன்"
+        ),
+        "startup_title" to arrayOf("ස්ටාර්ට්අප් සහ ඇප්ස්", "Startup & apps", "ஸ்டார்ட்அப் & ஆப்ஸ்"),
         "boot_switch" to arrayOf(
-            "ෆෝන් එක ඔන් වන විට ආරම්භ කරන්න",
+            "ෆෝන් එක ඔන් වුණාම ඉබේම පටන් ගන්න",
             "Start when the phone boots",
-            "தொலைபேசி இயங்கும்போது தொடங்கு"
+            "போன் ஆன் ஆனதும் தானாகத் தொடங்கு"
         ),
         "pick_apps_btn" to arrayOf(
-            "ෆිල්ටර් නොකළ යුතු ඇප් තෝරන්න",
+            "ෆිල්ටර් කරන්න ඕනේ නැති ඇප්ස් තෝරන්න",
             "Choose apps to exclude from filtering",
-            "வடிகட்டக் கூடாத செயலிகளைத் தேர்ந்தெடுக்கவும்"
+            "வடிகட்ட வேண்டாத ஆப்ஸைத் தேர்ந்தெடுங்கள்"
         ),
-        "reset_btn" to arrayOf("සංඛ්‍යා නැවත සකසන්න", "Reset statistics", "புள்ளிவிவரங்களை மீட்டமை"),
-        "nw_title" to arrayOf("ඇඩ් බ්ලොක් නොවෙනවා නම්", "If ads are not blocked", "விளம்பரங்கள் தடுக்கப்படாவிட்டால்"),
+        "reset_btn" to arrayOf("සංඛ්‍යා රීසෙට් කරන්න", "Reset statistics", "புள்ளிவிவரங்களை ரீசெட் செய்"),
+        "nw_title" to arrayOf("ඇඩ්ස් බ්ලොක් වෙන්නේ නැත්නම්", "If ads are not blocked", "விளம்பரங்கள் தடுக்கப்படவில்லை என்றால்"),
         "nw_body" to arrayOf(
-            "1. Settings → Private DNS → Off (හෝ Automatic) කරන්න.\n2. Chrome → Settings → Privacy → Secure DNS → Off කරන්න.\n3. YouTube, Facebook වැනි ඇඩ්ස් ඒවායේම ඩොමේන් එකෙන් එන නිසා මේ ක්‍රමයෙන් නවත්වන්න බැහැ.\n4. වෙබ් අඩවි වල බැනර් ඇඩ් වලට 'බ්‍රවුසරය' පිටුව භාවිතා කරන්න.",
+            "1. Settings → Private DNS → Off (නැත්නම් Automatic) කරන්න.\n2. Chrome → Settings → Privacy → Secure DNS → Off කරන්න.\n3. YouTube, Facebook වගේ ඇප්ස් වල ඇඩ්ස් එන්නේ ඒවගෙම ඩොමේන් එකෙන් නිසා මේ ක්‍රමයෙන් නවත්තන්න බෑ.\n4. වෙබ්සයිට් වල බැනර් ඇඩ්ස් වලට 'බ්‍රවුසරය' පිටුව පාවිච්චි කරන්න.",
             "1. Settings → Private DNS → Off (or Automatic).\n2. Chrome → Settings → Privacy → Secure DNS → Off.\n3. Ads served from the app's own domain (YouTube, Facebook, etc.) cannot be stopped this way.\n4. For banner ads on websites, use the Browser tab.",
-            "1. Settings → Private DNS → Off (அல்லது Automatic) செய்யவும்.\n2. Chrome → Settings → Privacy → Secure DNS → Off செய்யவும்.\n3. YouTube, Facebook போன்றவற்றின் விளம்பரங்கள் அவற்றின் சொந்த டொமைனிலிருந்து வருவதால் இந்த முறையில் நிறுத்த முடியாது.\n4. வலைத்தளங்களில் உள்ள பேனர் விளம்பரங்களுக்கு 'உலாவி' தாவலைப் பயன்படுத்தவும்."
+            "1. Settings → Private DNS → Off (அல்லது Automatic) ஆக மாற்றுங்கள்.\n2. Chrome → Settings → Privacy → Secure DNS → Off ஆக மாற்றுங்கள்.\n3. YouTube, Facebook போன்ற ஆப்களின் விளம்பரங்கள் அவற்றின் சொந்த டொமைனிலிருந்தே வருவதால், இந்த முறையில் அவற்றை நிறுத்த முடியாது.\n4. வெப்சைட்களில் வரும் பேனர் விளம்பரங்களுக்கு 'பிரவுசர்' டேப்பைப் பயன்படுத்துங்கள்."
         ),
-        "add_btn" to arrayOf("එක් කරන්න", "Add", "சேர்"),
+        "add_btn" to arrayOf("එකතු කරන්න", "Add", "சேர்"),
         "empty" to arrayOf("(හිස්)", "(empty)", "(காலி)"),
-        "remove" to arrayOf("ඉවත් කරන්න", "Remove", "நீக்கு"),
+        "remove" to arrayOf("අයින් කරන්න", "Remove", "நீக்கு"),
 
         // ---- dialogs / toasts ----
-        "updating" to arrayOf("ඇඩ් ලැයිස්තු යාවත්කාලීන වෙමින්...", "Updating ad lists...", "விளம்பரப் பட்டியல்கள் புதுப்பிக்கப்படுகின்றன..."),
-        "updated" to arrayOf("යාවත්කාලීන විය: ඩොමේන් {n}", "Updated: {n} domains", "புதுப்பிக்கப்பட்டது: {n} டொமைன்கள்"),
+        "updating" to arrayOf("ඇඩ් ලිස්ට් අප්ඩේට් වෙමින් පවතිනවා...", "Updating ad lists...", "விளம்பர லிஸ்ட்கள் அப்டேட் ஆகிக்கொண்டிருக்கின்றன..."),
+        "updated" to arrayOf("අප්ඩේට් වුණා: ඩොමේන් {n}ක්", "Updated: {n} domains", "அப்டேட் ஆனது: {n} டொமைன்கள்"),
         "update_fail" to arrayOf(
-            "යාවත්කාලීන කළ නොහැකි විය (අන්තර්ජාලය පරීක්ෂා කරන්න)",
+            "අප්ඩේට් කරන්න බැරි වුණා (ඉන්ටර්නෙට් එක චෙක් කරන්න)",
             "Could not update (check your internet)",
-            "புதுப்பிக்க முடியவில்லை (இணையத்தைச் சரிபார்க்கவும்)"
+            "அப்டேட் செய்ய முடியவில்லை (இன்டர்நெட்டைச் சரிபாருங்கள்)"
         ),
         "reset_confirm" to arrayOf(
             "සංඛ්‍යා සහ ක්‍රියාකාරකම් ඉතිහාසය මකන්නද?",
@@ -224,26 +264,26 @@ object I18n {
         "yes" to arrayOf("ඔව්", "Yes", "ஆம்"),
         "no" to arrayOf("එපා", "No", "வேண்டாம்"),
         "pick_title" to arrayOf(
-            "ෆිල්ටර් නොකරන ඇප් (ඇඩ් බ්ලොක් නොවේ)",
+            "ෆිල්ටර් නොකරන ඇප්ස් (මේවායේ ඇඩ්ස් බ්ලොක් වෙන්නේ නෑ)",
             "Apps not filtered (ads not blocked)",
-            "வடிகட்டப்படாத செயலிகள் (விளம்பரங்கள் தடுக்கப்படாது)"
+            "வடிகட்டப்படாத ஆப்ஸ் (இவற்றில் விளம்பரங்கள் தடுக்கப்படாது)"
         ),
-        "save" to arrayOf("සුරකින්න", "Save", "சேமி"),
-        "cancel" to arrayOf("අවලංගු", "Cancel", "ரத்து"),
+        "save" to arrayOf("සේව් කරන්න", "Save", "சேமி"),
+        "cancel" to arrayOf("අවලංගු කරන්න", "Cancel", "ரத்து செய்"),
         "restart_toast" to arrayOf(
-            "ආරක්ෂාව OFF කර නැවත ON කරන්න",
+            "ආරක්ෂාව ඕෆ් කරලා ආයෙත් ඔන් කරන්න",
             "Turn protection OFF and ON again",
-            "பாதுகாப்பை OFF செய்து மீண்டும் ON செய்யவும்"
+            "பாதுகாப்பை OFF செய்துவிட்டு மீண்டும் ON செய்யுங்கள்"
         ),
 
         // ---- notification ----
-        "notif_title" to arrayOf("AdBlocker ක්‍රියාත්මකයි", "AdBlocker is running", "AdBlocker இயங்குகிறது"),
-        "notif_text" to arrayOf("ඇඩ් බ්ලොක් කරමින් පවතී", "Blocking ads", "விளம்பரங்களைத் தடுக்கிறது"),
+        "notif_title" to arrayOf("AdBlocker වැඩ කරනවා", "AdBlocker is running", "AdBlocker இயங்குகிறது"),
+        "notif_text" to arrayOf("ඇඩ්ස් බ්ලොක් කරමින් ඉන්නවා", "Blocking ads", "விளம்பரங்களைத் தடுத்துக்கொண்டிருக்கிறது"),
 
         // ---- browser ----
         "br_hint" to arrayOf("ලිපිනය හෝ සෙවුම", "Address or search", "முகவரி அல்லது தேடல்"),
         "br_blocked_page" to arrayOf(
-            "මෙම පිටුවේ බ්ලොක් කළ: {n}",
+            "මේ පිටුවේ බ්ලොක් කළ ගාණ: {n}",
             "Blocked on this page: {n}",
             "இந்தப் பக்கத்தில் தடுத்தவை: {n}"
         )

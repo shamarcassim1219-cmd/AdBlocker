@@ -34,11 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger
 @SuppressLint("SetJavaScriptEnabled")
 class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
 
-    private val BG = 0xFF0B1220.toInt()
-    private val CARD = 0xFF131C2E.toInt()
-    private val TXT = 0xFFE5E7EB.toInt()
-    private val MUTED = 0xFF94A3B8.toInt()
-    private val SLATE = 0xFF334155.toInt()
+    private val TXT = Glass.TXT
+    private val MUTED = Glass.MUTED
 
     private val web = WebView(ctx)
     private val urlBox = EditText(ctx)
@@ -79,7 +76,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         t.textSize = 18f
         t.setTextColor(TXT)
         t.gravity = Gravity.CENTER
-        t.background = box(SLATE, 10)
+        t.background = Glass.glass(ctx, 14, true)
         t.setPadding(dp(12), dp(8), dp(12), dp(8))
         t.setOnClickListener { onClick() }
         return t
@@ -87,7 +84,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(BG)
+        setBackgroundColor(0)
 
         val bar = LinearLayout(ctx)
         bar.orientation = HORIZONTAL
@@ -101,7 +98,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         urlBox.setTextColor(TXT)
         urlBox.textSize = 14f
         urlBox.setSingleLine()
-        urlBox.background = box(CARD, 10)
+        urlBox.background = Glass.field(ctx, 14)
         urlBox.setPadding(dp(12), dp(10), dp(12), dp(10))
         urlBox.imeOptions = EditorInfo.IME_ACTION_GO
         urlBox.setOnEditorActionListener { _, actionId, _ ->
@@ -123,7 +120,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         info.textSize = 12f
         info.setTextColor(MUTED)
         info.setPadding(dp(14), dp(6), dp(14), dp(6))
-        info.setBackgroundColor(CARD)
+        info.setBackgroundColor(0x33000000)
         addView(info, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         updateInfo()
     }
@@ -200,13 +197,29 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         Filter.ensureLoaded(ctx)
         val e = Filter.decide(ctx, host, u.toString())
         Stats.total.incrementAndGet()
-        if (!e.blocked) return null
+        if (!e.blocked) {
+            val accept = r.requestHeaders?.get("Accept") ?: ""
+            if (prefs.getBoolean("br_saver", false) && isHeavy(u, accept)) return stub(u, accept)
+            return null
+        }
         Stats.blocked.incrementAndGet()
         Stats.add(e)
         pageBlocked.incrementAndGet()
         ui.removeCallbacks(infoRun)
         ui.postDelayed(infoRun, 300)
         return stub(u, r.requestHeaders?.get("Accept") ?: "")
+    }
+
+    // Images, video, audio and web fonts: the big data eaters on mobile
+    private fun isHeavy(u: Uri, accept: String): Boolean {
+        val a = accept.lowercase()
+        if (a.contains("text/html")) return false // pages and iframes advertise image types too
+        if (a.startsWith("image/") || a.contains("image/webp") || a.contains("image/apng") ||
+            a.contains("image/*") || a.startsWith("video/") || a.startsWith("audio/")) return true
+        val p = (u.path ?: "").lowercase()
+        val exts = listOf(".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm", ".m3u8", ".mp3",
+            ".woff", ".woff2", ".ttf", ".otf")
+        return exts.any { p.endsWith(it) }
     }
 
     private fun countBlocked(e: LogEntry) {
