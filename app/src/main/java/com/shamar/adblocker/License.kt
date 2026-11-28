@@ -52,8 +52,8 @@ object License {
             c.connectTimeout = 10000
             c.readTimeout = 15000
             val lines = c.inputStream.bufferedReader().readLines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() && !it.startsWith("#") }
+                .map { it.substringBefore("#").trim() } // strip "  # label (date)" comments
+                .filter { it.isNotEmpty() }
             c.disconnect()
             lines
         } catch (e: Exception) {

@@ -1,0 +1,51 @@
+name: Generate License Key
+
+# Run from the GitHub Actions tab: Actions > "Generate License Key" > Run workflow.
+# Type a label for who the key is for (a name, order number, whatever helps you remember),
+# and it creates a new key, appends it to keys.txt, and pushes the commit - no local steps needed.
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Who is this key for? (name, order #, etc - shown as a comment next to the key)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate a new key
+        id: gen
+        run: |
+          KEY=$(tr -dc 'A-Z0-9' < /dev/urandom | head -c16 | sed 's/.\{4\}/&-/g;s/-$//')
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Append to keys.txt
+        run: |
+          LABEL="${{ inputs.label }}"
+          if [ -n "$LABEL" ]; then
+            echo "${{ steps.gen.outputs.key }}  # $LABEL ($(date -u +%Y-%m-%d))" >> keys.txt
+          else
+            echo "${{ steps.gen.outputs.key }}  # ($(date -u +%Y-%m-%d))" >> keys.txt
+          fi
+
+      - name: Commit and push
+        run: |
+          git config user.name "AdBlocker Key Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add keys.txt
+          git commit -m "Add license key${{ inputs.label && format(' for {0}', inputs.label) || '' }}"
+          git push
+
+      - name: Show the new key
+        run: |
+          echo "### New license key" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.gen.outputs.key }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`\`\`" >> "$GITHUB_STEP_SUMMARY"
