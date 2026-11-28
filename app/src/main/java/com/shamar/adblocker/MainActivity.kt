@@ -369,9 +369,9 @@ class MainActivity : Activity() {
         val langSpinner = android.widget.Spinner(this)
         langSpinner.adapter = langAdapter
         langSpinner.setSelection(I18n.lang)
-        langSpinner.background = Glass.glass(this, 14, true)
+        langSpinner.background = null
         langSpinner.setPopupBackgroundDrawable(Glass.popup(this, 14))
-        langSpinner.setPadding(dp(8), dp(8), dp(8), dp(8))
+        langSpinner.setPadding(dp(10), dp(8), 0, dp(8))
         langSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
                 if (pos != I18n.lang) {
@@ -382,7 +382,23 @@ class MainActivity : Activity() {
 
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }
-        lg.addView(langSpinner, lp(10))
+        // glass field with a globe icon on the left and a chevron on the right
+        val langBox = LinearLayout(this)
+        langBox.orientation = LinearLayout.HORIZONTAL
+        langBox.gravity = Gravity.CENTER_VERTICAL
+        langBox.background = Glass.glass(this, 14, true)
+        langBox.setPadding(dp(14), dp(4), dp(12), dp(4))
+        val globe = android.widget.ImageView(this)
+        globe.setImageResource(R.drawable.ic_globe)
+        globe.setColorFilter(GREEN)
+        langBox.addView(globe, LinearLayout.LayoutParams(dp(22), dp(22)))
+        langBox.addView(langSpinner, lp(0, 0, WRAP, 1f))
+        val chev = android.widget.ImageView(this)
+        chev.setImageResource(R.drawable.ic_chevron)
+        chev.setColorFilter(MUTED)
+        langBox.addView(chev, LinearLayout.LayoutParams(dp(22), dp(22)))
+        langBox.setOnClickListener { langSpinner.performClick() }
+        lg.addView(langBox, lp(10))
         c.addView(lg, lp(16))
 
         // protection level
