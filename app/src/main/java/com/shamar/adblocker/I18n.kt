@@ -246,6 +246,36 @@ object I18n {
             "Couldn't find your browser. Go to Phone Settings > Apps > your browser > Storage > Clear cache.",
             "உங்கள் browser ஐக் கண்டுபிடிக்க முடியவில்லை. Phone Settings > Apps > your browser > Storage > Clear cache க்குச் செல்லவும்."
         ),
+        "lic_title" to arrayOf(
+            "Continue කරන්න license key එක දාන්න",
+            "Enter your license key to continue",
+            "தொடர உங்கள் license key ஐ உள்ளிடவும்"
+        ),
+        "lic_hint" to arrayOf(
+            "License key",
+            "License key",
+            "License key"
+        ),
+        "lic_activate" to arrayOf(
+            "Activate කරන්න",
+            "Activate",
+            "செயல்படுத்து"
+        ),
+        "lic_empty" to arrayOf(
+            "Key එක දාන්න",
+            "Enter a key",
+            "ஒரு key ஐ உள்ளிடவும்"
+        ),
+        "lic_checking" to arrayOf(
+            "චෙක් කරනවා...",
+            "Checking...",
+            "சரிபார்க்கிறது..."
+        ),
+        "lic_invalid" to arrayOf(
+            "Key එක වැරදියි, හරි නෑ. Internet එක on කරලා ආයේ try කරන්න.",
+            "Invalid key. Make sure you're online and try again.",
+            "Key தவறானது. இணையத்துடன் இணைந்துள்ளீர்களா எனப் பார்த்து மீண்டும் முயற்சிக்கவும்."
+        ),
         "startup_title" to arrayOf("ස්ටාර්ට්අප් සහ ඇප්ස්", "Startup & apps", "ஸ்டார்ட்அப் & ஆப்ஸ்"),
         "lock_title" to arrayOf(
             "Uninstall ආරක්ෂාව",

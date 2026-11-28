@@ -223,7 +223,11 @@ class MainActivity : Activity() {
         root.addView(nav, lp(0, MATCH, WRAP))
 
         setContentView(root)
-        showPage(0)
+        if (!License.isLicensed(this)) {
+            setContentView(buildLicenseGate())
+        } else {
+            showPage(0)
+        }
 
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 2)
@@ -264,6 +268,63 @@ class MainActivity : Activity() {
         for (i in navItems.indices) navItems[i].setTextColor(if (i == n) GREEN else MUTED)
         seenVersion = -1
         if (n == 2) browser.ensureStarted()
+    }
+
+    // ---------- license gate ----------
+    private fun buildLicenseGate(): View {
+        val c = LinearLayout(this)
+        c.orientation = LinearLayout.VERTICAL
+        c.setBackgroundColor(BG)
+        c.gravity = Gravity.CENTER
+
+        val inner = LinearLayout(this)
+        inner.orientation = LinearLayout.VERTICAL
+        inner.background = glass(20)
+        inner.setPadding(dp(24), dp(24), dp(24), dp(24))
+
+        inner.addView(label("AdBlocker", 26f, TXT, true))
+        inner.addView(label(t("lic_title"), 14f, MUTED), lp(6))
+
+        val input = EditText(this)
+        input.hint = t("lic_hint")
+        input.setHintTextColor(MUTED)
+        input.setTextColor(TXT)
+        input.background = shape(FIELD, 10)
+        input.setPadding(dp(14), dp(12), dp(14), dp(12))
+        inner.addView(input, lp(18))
+
+        val status = label("", 12f, RED)
+        inner.addView(status, lp(8))
+
+        val btn = pill(t("lic_activate"), GREEN_DARK) {}
+        btn.gravity = Gravity.CENTER
+        inner.addView(btn, lp(14))
+
+        btn.setOnClickListener {
+            val key = input.text.toString()
+            if (key.isBlank()) {
+                status.text = t("lic_empty")
+                return@setOnClickListener
+            }
+            btn.isEnabled = false
+            status.setTextColor(MUTED)
+            status.text = t("lic_checking")
+            Thread {
+                val ok = License.check(this, key)
+                handler.post {
+                    btn.isEnabled = true
+                    if (ok) {
+                        recreate()
+                    } else {
+                        status.setTextColor(RED)
+                        status.text = t("lic_invalid")
+                    }
+                }
+            }.start()
+        }
+
+        c.addView(inner, lp(0, dp(320), WRAP).also { it.gravity = Gravity.CENTER })
+        return c
     }
 
     // ---------- pages ----------

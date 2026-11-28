@@ -1,0 +1,4 @@
+# One license key per line. Lines starting with # are ignored.
+# Add a line here and push to GitHub to create a new valid key.
+# Delete a line and push to revoke that key.
+AB12-CD34-EF56
