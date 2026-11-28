@@ -226,6 +226,26 @@ object I18n {
             "In the Browser tab, don't load images, videos and web fonts",
             "பிரவுசரில் படங்கள், வீடியோ, ஃபாண்ட்களை லோட் செய்யாதே"
         ),
+        "clear_dns_btn" to arrayOf(
+            "Site එකක් unblock කලා load වෙන්නේ නැත්නම් මෙතන click කරන්න",
+            "Site not loading after unblocking? Tap here",
+            "Unblock செய்த பிறகும் தளம் திறக்கவில்லையா? இங்கே தட்டவும்"
+        ),
+        "clear_dns_desc" to arrayOf(
+            "Chrome එකේ DNS cache page එක අරින්නෙ. ඒකේ \"Clear host cache\" tap කරලා අර site එක ආයේ load කරන්න.",
+            "Opens Chrome's DNS cache page. Tap \"Clear host cache\" there, then reload the site.",
+            "Chrome இன் DNS cache பக்கத்தைத் திறக்கும். அங்கு \"Clear host cache\" தட்டி, தளத்தை மீண்டும் ஏற்றவும்."
+        ),
+        "clear_dns_toast" to arrayOf(
+            "Chrome open වුනා. \"Clear host cache\" tap කරලා site එක reload කරන්න.",
+            "Chrome opened. Tap \"Clear host cache\", then reload the site.",
+            "Chrome திறந்தது. \"Clear host cache\" தட்டி, தளத்தை மீண்டும் ஏற்றவும்."
+        ),
+        "clear_dns_fail" to arrayOf(
+            "Chrome හමු වුනේ නෑ. Chrome එකේ chrome://net-internals/#dns type කරලා \"Clear host cache\" tap කරන්න.",
+            "Couldn't open Chrome. In Chrome, type chrome://net-internals/#dns and tap \"Clear host cache\".",
+            "Chrome ஐத் திறக்க முடியவில்லை. Chrome இல் chrome://net-internals/#dns எனத் தட்டச்சு செய்து \"Clear host cache\" தட்டவும்."
+        ),
         "startup_title" to arrayOf("ස්ටාර්ට්අප් සහ ඇප්ස්", "Startup & apps", "ஸ்டார்ட்அப் & ஆப்ஸ்"),
         "lock_title" to arrayOf(
             "Uninstall ආරක්ෂාව",

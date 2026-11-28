@@ -9,8 +9,8 @@ android {
         applicationId "com.shamar.adblocker"
         minSdk 24
         targetSdk 33
-        versionCode 13
-        versionName "4.9"
+        versionCode 14
+        versionName "4.10"
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

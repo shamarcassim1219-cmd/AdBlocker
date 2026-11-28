@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -416,6 +417,8 @@ class MainActivity : Activity() {
         }
         ex.addView(fam, lp(10))
         ex.addView(label(t("family_desc"), 12f, MUTED), lp(4))
+        ex.addView(pill(t("clear_dns_btn"), SLATE) { openChromeDns() }, lp(10))
+        ex.addView(label(t("clear_dns_desc"), 12f, MUTED), lp(4))
         ex.addView(label(t("dns_title"), 14f, TXT, true), lp(14))
         ex.addView(label(t("dns_desc"), 12f, MUTED), lp(4))
         ex.addView(
@@ -502,6 +505,17 @@ class MainActivity : Activity() {
                 (getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager)
                     .removeActiveAdmin(adminComponent())
             }
+        }
+    }
+
+    private fun openChromeDns() {
+        try {
+            val i = Intent(Intent.ACTION_VIEW, Uri.parse("chrome://net-internals/#dns"))
+            i.setPackage("com.android.chrome")
+            startActivity(i)
+            toast(t("clear_dns_toast"))
+        } catch (e: Exception) {
+            toast(t("clear_dns_fail"))
         }
     }
 
