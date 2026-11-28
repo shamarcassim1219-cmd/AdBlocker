@@ -232,19 +232,19 @@ object I18n {
             "Unblock செய்த பிறகும் தளம் திறக்கவில்லையா? இங்கே தட்டவும்"
         ),
         "clear_dns_desc" to arrayOf(
-            "Chrome එකේ DNS cache page එක අරින්නෙ. ඒකේ \"Clear host cache\" tap කරලා අර site එක ආයේ load කරන්න.",
-            "Opens Chrome's DNS cache page. Tap \"Clear host cache\" there, then reload the site.",
-            "Chrome இன் DNS cache பக்கத்தைத் திறக்கும். அங்கு \"Clear host cache\" தட்டி, தளத்தை மீண்டும் ஏற்றவும்."
+            "ඔයාගේ browser එකේ App info screen එක අරින්නෙ. ඒකේ Storage > Clear cache tap කරලා අර site එක ආයේ load කරන්න. (Clear data එපා - login/history delete වෙනවා.)",
+            "Opens your browser's App info screen. Tap Storage > Clear cache there, then reload the site. (Not Clear data - that deletes logins/history.)",
+            "உங்கள் browser இன் App info திரையைத் திறக்கும். அங்கு Storage > Clear cache தட்டி, தளத்தை மீண்டும் ஏற்றவும். (Clear data வேண்டாம் - logins/history அழிந்துவிடும்.)"
         ),
         "clear_dns_toast" to arrayOf(
-            "Chrome open වුනා. \"Clear host cache\" tap කරලා site එක reload කරන්න.",
-            "Chrome opened. Tap \"Clear host cache\", then reload the site.",
-            "Chrome திறந்தது. \"Clear host cache\" தட்டி, தளத்தை மீண்டும் ஏற்றவும்."
+            "App info open වුනා. Storage > Clear cache tap කරලා site එක reload කරන්න.",
+            "App info opened. Tap Storage > Clear cache, then reload the site.",
+            "App info திறந்தது. Storage > Clear cache தட்டி, தளத்தை மீண்டும் ஏற்றவும்."
         ),
         "clear_dns_fail" to arrayOf(
-            "Chrome හමු වුනේ නෑ. Chrome එකේ chrome://net-internals/#dns type කරලා \"Clear host cache\" tap කරන්න.",
-            "Couldn't open Chrome. In Chrome, type chrome://net-internals/#dns and tap \"Clear host cache\".",
-            "Chrome ஐத் திறக்க முடியவில்லை. Chrome இல் chrome://net-internals/#dns எனத் தட்டச்சு செய்து \"Clear host cache\" தட்டவும்."
+            "Browser එක හොයාගන්න බැරි වුනා. Phone Settings > Apps > ඔයාගේ browser > Storage > Clear cache තට්ටු කරන්න.",
+            "Couldn't find your browser. Go to Phone Settings > Apps > your browser > Storage > Clear cache.",
+            "உங்கள் browser ஐக் கண்டுபிடிக்க முடியவில்லை. Phone Settings > Apps > your browser > Storage > Clear cache க்குச் செல்லவும்."
         ),
         "startup_title" to arrayOf("ස්ටාර්ට්අප් සහ ඇප්ස්", "Startup & apps", "ஸ்டார்ட்அப் & ஆப்ஸ்"),
         "lock_title" to arrayOf(

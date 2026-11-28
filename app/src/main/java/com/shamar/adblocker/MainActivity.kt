@@ -8,8 +8,10 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.net.VpnService
+import android.provider.Settings
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -42,6 +44,8 @@ class MainActivity : Activity() {
     private val TXT = 0xFFE5E7EB.toInt()
     private val MUTED = 0xFF94A3B8.toInt()
     private val WHITE = 0xFFFFFFFF.toInt()
+    private val GLASS_BLOB_1 = 0xFF22C55E.toInt()
+    private val GLASS_BLOB_2 = 0xFF6366F1.toInt()
     private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     private val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
@@ -103,6 +107,27 @@ class MainActivity : Activity() {
         return g
     }
 
+    /** Frosted-glass surface: translucent fill + soft light border, used for cards/pills. */
+    private fun glass(radius: Int, tint: Int = WHITE, fillAlpha: Int = 0x24, strokeAlpha: Int = 0x40): GradientDrawable {
+        val g = GradientDrawable()
+        g.setColor((tint and 0x00FFFFFF) or (fillAlpha shl 24))
+        g.cornerRadius = dp(radius).toFloat()
+        g.setStroke(dp(1), (0xFFFFFF and 0x00FFFFFF) or (strokeAlpha shl 24))
+        return g
+    }
+
+    /** A soft radial glow used behind content to give the frosted background depth. */
+    private fun blob(color: Int): GradientDrawable {
+        val g = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf((color and 0x00FFFFFF) or (0x55 shl 24), (color and 0x00FFFFFF) or 0x00000000)
+        )
+        g.gradientType = GradientDrawable.RADIAL_GRADIENT
+        g.gradientRadius = dp(220).toFloat()
+        g.shape = GradientDrawable.OVAL
+        return g
+    }
+
     private fun label(s: String, size: Float, color: Int, bold: Boolean = false): TextView {
         val t = TextView(this)
         t.text = s
@@ -121,7 +146,7 @@ class MainActivity : Activity() {
     private fun card(): LinearLayout {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
-        c.background = shape(CARD, 18)
+        c.background = glass(20)
         c.setPadding(dp(18), dp(16), dp(18), dp(16))
         return c
     }
@@ -129,7 +154,7 @@ class MainActivity : Activity() {
     private fun pill(text: String, color: Int, onClick: () -> Unit): TextView {
         val t = label(text, 14f, WHITE, true)
         t.gravity = Gravity.CENTER
-        t.background = shape(color, 12)
+        t.background = glass(16, color, fillAlpha = 0x55, strokeAlpha = 0x70)
         t.setPadding(dp(16), dp(12), dp(16), dp(12))
         t.setOnClickListener { onClick() }
         return t
@@ -158,17 +183,34 @@ class MainActivity : Activity() {
 
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(BG)
+        root.background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF0B1220.toInt(), 0xFF151033.toInt(), 0xFF0B1220.toInt())
+        )
 
         val frame = FrameLayout(this)
         root.addView(frame, lp(0, MATCH, 0, 1f))
+
+        // decorative glow blobs behind the pages, for a frosted-glass look
+        val blobTop = View(this)
+        blobTop.background = blob(GLASS_BLOB_1)
+        frame.addView(blobTop, FrameLayout.LayoutParams(dp(300), dp(300)).also {
+            it.topMargin = dp(-80); it.marginStart = dp(-60)
+        })
+        val blobBottom = View(this)
+        blobBottom.background = blob(GLASS_BLOB_2)
+        frame.addView(blobBottom, FrameLayout.LayoutParams(dp(300), dp(300)).also {
+            it.gravity = Gravity.BOTTOM or Gravity.END
+            it.bottomMargin = dp(-100); it.marginEnd = dp(-80)
+        })
+
         browser = BrowserPage(this)
         pages = listOf(buildHome(), buildLog(), browser, buildSettings())
         for (p in pages) frame.addView(p, FrameLayout.LayoutParams(MATCH, MATCH))
 
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
-        nav.setBackgroundColor(CARD)
+        nav.background = glass(0, fillAlpha = 0xB0, strokeAlpha = 0x30)
         val names = listOf(t("nav_home"), t("nav_activity"), t("nav_browser"), t("nav_settings"))
         for (i in names.indices) {
             val nt = label(names[i], 12f, MUTED, true)
@@ -508,10 +550,30 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Finds whichever app currently handles web links, regardless of which browser the phone uses. */
+    private fun defaultBrowserPackage(): String? {
+        return try {
+            val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
+            val info = packageManager.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY)
+            info?.activityInfo?.packageName
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun openChromeDns() {
+        val pkg = defaultBrowserPackage()
+        if (pkg == null) {
+            toast(t("clear_dns_fail"))
+            return
+        }
+        // chrome://net-internals only exists in real Chrome, and other Chromium browsers
+        // (Brave, UC, Via, etc) reject it with ERR_FAILED - so instead this opens that
+        // browser's own "App info" screen, where Storage > Clear cache works the same way
+        // on every browser without needing to know which one is installed.
         try {
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse("chrome://net-internals/#dns"))
-            i.setPackage("com.android.chrome")
+            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            i.data = Uri.parse("package:$pkg")
             startActivity(i)
             toast(t("clear_dns_toast"))
         } catch (e: Exception) {
