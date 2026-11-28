@@ -30,7 +30,7 @@ import java.util.Locale
 class MainActivity : Activity() {
 
     private val GREEN = Glass.MINT
-    private val GREEN_DARK = 0xFF0FA38A.toInt()   // also marks "primary" pills
+    private val GREEN_DARK = 0xFF15803D.toInt()   // also marks "primary" pills
     private val RED = Glass.DANGER
     private val SLATE = 0x33FFFFFF                 // faint glass (bar track, "secondary" pills)
     private val TXT = Glass.TXT

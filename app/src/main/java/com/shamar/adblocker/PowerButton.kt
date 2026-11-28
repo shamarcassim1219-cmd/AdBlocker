@@ -54,7 +54,7 @@ class PowerButton(ctx: Context) : View(ctx) {
         p.style = Paint.Style.FILL
         if (on) {
             p.shader = LinearGradient(
-                cx, cy - r * 0.55f, cx, cy + r * 0.55f, Glass.MINT, 0xFF12B5A0.toInt(), Shader.TileMode.CLAMP
+                cx, cy - r * 0.55f, cx, cy + r * 0.55f, Glass.MINT, 0xFF15803D.toInt(), Shader.TileMode.CLAMP
             )
         } else {
             p.color = 0x2EFFFFFF
@@ -64,7 +64,7 @@ class PowerButton(ctx: Context) : View(ctx) {
 
         // power icon
         p.style = Paint.Style.STROKE
-        p.color = if (on) 0xFF05231E.toInt() else 0xFFE8ECFA.toInt()
+        p.color = if (on) 0xFF052E16.toInt() else 0xFFE8ECFA.toInt()
         p.strokeWidth = r * 0.085f
         p.strokeCap = Paint.Cap.ROUND
         val ar = r * 0.24f

@@ -12,16 +12,17 @@ import android.view.View
 /** Shared "frosted glass" look: palette, glass drawables and the aurora background. */
 object Glass {
     // midnight base + aurora accents
-    val BASE_TOP = 0xFF080D1F.toInt()
-    val BASE_BOTTOM = 0xFF160F33.toInt()
-    val TEAL = 0xFF14D8B5.toInt()
-    val VIOLET = 0xFF7B5CFF.toInt()
-    val CORAL = 0xFFFF6F91.toInt()
+    // the original dark navy + green, now with a calm glass finish
+    val BASE_TOP = 0xFF0B1220.toInt()
+    val BASE_BOTTOM = 0xFF0E1A2B.toInt()
+    val ORB_GREEN = 0xFF22C55E.toInt()
+    val ORB_BLUE = 0xFF0EA5E9.toInt()
+    val ORB_EMERALD = 0xFF10B981.toInt()
 
-    val MINT = 0xFF3DF2CE.toInt()      // "on" / allowed accent
-    val DANGER = 0xFFFF6B81.toInt()    // blocked accent
-    val TXT = 0xFFF1F5FF.toInt()
-    val MUTED = 0xFF9AA6C8.toInt()
+    val MINT = 0xFF22C55E.toInt()      // "on" / allowed accent
+    val DANGER = 0xFFEF4444.toInt()    // blocked accent
+    val TXT = 0xFFE5E7EB.toInt()
+    val MUTED = 0xFF94A3B8.toInt()
 
     fun dp(ctx: Context, v: Int): Int = (v * ctx.resources.displayMetrics.density + 0.5f).toInt()
 
@@ -60,7 +61,7 @@ object Glass {
     /** Opaque-ish dark panel for dropdown popups (they have nothing behind them to blur). */
     fun popup(ctx: Context, radius: Int): GradientDrawable {
         val g = GradientDrawable()
-        g.setColor(0xFF1C1840.toInt())
+        g.setColor(0xFF152033.toInt())
         g.cornerRadius = dp(ctx, radius).toFloat()
         g.setStroke(dp(ctx, 1), 0x40FFFFFF)
         return g
@@ -76,9 +77,9 @@ class GlassBackground(ctx: Context) : View(ctx) {
         val h = height.toFloat()
         p.shader = LinearGradient(0f, 0f, w * 0.35f, h, Glass.BASE_TOP, Glass.BASE_BOTTOM, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w, h, p)
-        orb(c, w * 0.90f, h * 0.07f, w * 0.80f, Glass.TEAL, 0x66)
-        orb(c, w * 0.02f, h * 0.42f, w * 0.85f, Glass.VIOLET, 0x78)
-        orb(c, w * 0.92f, h * 0.90f, w * 0.90f, Glass.CORAL, 0x52)
+        orb(c, w * 0.92f, h * 0.06f, w * 0.80f, Glass.ORB_GREEN, 0x45)
+        orb(c, w * 0.00f, h * 0.45f, w * 0.85f, Glass.ORB_BLUE, 0x30)
+        orb(c, w * 0.95f, h * 0.92f, w * 0.90f, Glass.ORB_EMERALD, 0x28)
         p.shader = null
     }
 
