@@ -34,8 +34,11 @@ import java.util.concurrent.atomic.AtomicInteger
 @SuppressLint("SetJavaScriptEnabled")
 class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
 
-    private val TXT = Glass.TXT
-    private val MUTED = Glass.MUTED
+    private val BG = 0xFF0B1220.toInt()
+    private val CARD = 0xFF131C2E.toInt()
+    private val TXT = 0xFFE5E7EB.toInt()
+    private val MUTED = 0xFF94A3B8.toInt()
+    private val SLATE = 0xFF334155.toInt()
 
     private val web = WebView(ctx)
     private val urlBox = EditText(ctx)
@@ -76,7 +79,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         t.textSize = 18f
         t.setTextColor(TXT)
         t.gravity = Gravity.CENTER
-        t.background = Glass.glass(ctx, 14, true)
+        t.background = box(SLATE, 10)
         t.setPadding(dp(12), dp(8), dp(12), dp(8))
         t.setOnClickListener { onClick() }
         return t
@@ -84,7 +87,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(0)
+        setBackgroundColor(BG)
 
         val bar = LinearLayout(ctx)
         bar.orientation = HORIZONTAL
@@ -98,7 +101,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         urlBox.setTextColor(TXT)
         urlBox.textSize = 14f
         urlBox.setSingleLine()
-        urlBox.background = Glass.field(ctx, 14)
+        urlBox.background = box(CARD, 10)
         urlBox.setPadding(dp(12), dp(10), dp(12), dp(10))
         urlBox.imeOptions = EditorInfo.IME_ACTION_GO
         urlBox.setOnEditorActionListener { _, actionId, _ ->
@@ -120,7 +123,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         info.textSize = 12f
         info.setTextColor(MUTED)
         info.setPadding(dp(14), dp(6), dp(14), dp(6))
-        info.setBackgroundColor(0x33000000)
+        info.setBackgroundColor(CARD)
         addView(info, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         updateInfo()
     }

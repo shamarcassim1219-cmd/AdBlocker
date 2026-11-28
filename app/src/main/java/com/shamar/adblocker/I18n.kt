@@ -227,6 +227,31 @@ object I18n {
             "Wi-Fi இல்லை. டேட்டாவைச் சேமிக்க அப்டேட்டை நிறுத்திவிட்டேன்"
         ),
         "startup_title" to arrayOf("ස්ටාර්ට්අප් සහ ඇප්ස්", "Startup & apps", "ஸ்டார்ட்அப் & ஆப்ஸ்"),
+        "lock_title" to arrayOf(
+            "Uninstall ආරක්ෂාව",
+            "Uninstall protection",
+            "Uninstall பாதுகாப்பு"
+        ),
+        "lock_switch" to arrayOf(
+            "Uninstall කරන්න බැරි වෙන්න ලොක් කරන්න",
+            "Prevent this app from being uninstalled",
+            "இந்த ஆப்பை uninstall செய்ய முடியாதபடி பூட்டு"
+        ),
+        "lock_desc" to arrayOf(
+            "Device admin ඔන් කළාම, මුලින් මේක off කරනකම් app එක uninstall කරන්න බෑ. ඕනෑම වෙලාවක මෙතනින් හෝ Settings > Device admin apps වලින් off කරන්න පුළුවන්.",
+            "While device admin is on, the app cannot be uninstalled until you turn this off. You can turn it off any time here or in Settings > Device admin apps.",
+            "Device admin ஆன் இருக்கும் வரை, இதை ஆஃப் செய்யாமல் ஆப்பை uninstall செய்ய முடியாது. எப்போது வேண்டுமானாலும் இங்கே அல்லது Settings > Device admin apps இல் ஆஃப் செய்யலாம்."
+        ),
+        "lock_disable_warn" to arrayOf(
+            "මේක off කළොත් app එක uninstall කරන්න පුළුවන් වෙනවා.",
+            "Turning this off will allow the app to be uninstalled.",
+            "இதை ஆஃப் செய்தால் ஆப்பை uninstall செய்ய முடியும்."
+        ),
+        "lock_why" to arrayOf(
+            "Uninstall ආරක්ෂාව ඔන් කරන්න",
+            "Turn on uninstall protection",
+            "Uninstall பாதுகாப்பை ஆன் செய்"
+        ),
         "boot_switch" to arrayOf(
             "ෆෝන් එක ඔන් වුණාම ඉබේම පටන් ගන්න",
             "Start when the phone boots",
