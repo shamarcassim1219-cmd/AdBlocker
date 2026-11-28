@@ -2,3 +2,4 @@
 # Add a line here and push to GitHub to create a new valid key.
 # Delete a line and push to revoke that key.
 AB12-CD34-EF56
+JOHN-2026-XYZ
