@@ -226,16 +226,6 @@ object I18n {
             "In the Browser tab, don't load images, videos and web fonts",
             "பிரவுசரில் படங்கள், வீடியோ, ஃபாண்ட்களை லோட் செய்யாதே"
         ),
-        "ds_wifi" to arrayOf(
-            "ඇඩ් ලිස්ට් අප්ඩේට් කරන්නේ Wi-Fi තියෙනකොට විතරයි",
-            "Update ad lists on Wi-Fi only",
-            "விளம்பர லிஸ்ட்டை Wi-Fi இருக்கும்போது மட்டும் அப்டேட் செய்"
-        ),
-        "ds_wifi_toast" to arrayOf(
-            "Wi-Fi නෑ. ඩේටා ඉතිරි කරන්න අප්ඩේට් එක නැවැත්තුවා",
-            "No Wi-Fi. Update skipped to save mobile data",
-            "Wi-Fi இல்லை. டேட்டாவைச் சேமிக்க அப்டேட்டை நிறுத்திவிட்டேன்"
-        ),
         "startup_title" to arrayOf("ස්ටාර්ට්අප් සහ ඇප්ස්", "Startup & apps", "ஸ்டார்ட்அப் & ஆப்ஸ்"),
         "lock_title" to arrayOf(
             "Uninstall ආරක්ෂාව",

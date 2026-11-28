@@ -431,7 +431,6 @@ class MainActivity : Activity() {
         dsv.addView(label(t("ds_title"), 16f, TXT, true))
         dsv.addView(label(t("ds_desc"), 12f, MUTED), lp(4))
         dsv.addView(prefSwitch("br_saver", t("ds_browser"), false), lp(10))
-        dsv.addView(prefSwitch("wifi_only", t("ds_wifi"), true), lp(8))
         c.addView(dsv, lp(12))
 
         // browser shield
@@ -725,26 +724,8 @@ class MainActivity : Activity() {
         if (requestCode == 1 && resultCode == RESULT_OK) startVpn()
     }
 
-    @Suppress("DEPRECATION")
-    private fun onWifi(): Boolean {
-        return try {
-            val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
-            cm.allNetworks.any {
-                val c = cm.getNetworkCapabilities(it)
-                c != null && (c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) ||
-                    c.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
-            }
-        } catch (e: Exception) {
-            true
-        }
-    }
-
     private fun updateLists() {
         if (updating) return
-        if (prefs().getBoolean("wifi_only", true) && !onWifi()) {
-            toast(t("ds_wifi_toast"))
-            return
-        }
         updating = true
         toast(t("updating"))
         Thread {
