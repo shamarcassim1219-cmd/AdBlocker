@@ -60,6 +60,7 @@ class MainActivity : Activity() {
     private lateinit var barRed: View
     private lateinit var barGreen: View
     private lateinit var list: ListView
+    private lateinit var browser: BrowserPage
 
     private var page = 0
     private var filter = 0
@@ -84,6 +85,8 @@ class MainActivity : Activity() {
 
     // ---------- helpers ----------
     private fun prefs() = getSharedPreferences("ab", MODE_PRIVATE)
+
+    private fun t(key: String): String = I18n.t(key)
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_LONG).show()
 
@@ -146,6 +149,7 @@ class MainActivity : Activity() {
     // ---------- lifecycle ----------
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        I18n.load(this)
         Stats.init(this)
 
         val root = LinearLayout(this)
@@ -154,20 +158,21 @@ class MainActivity : Activity() {
 
         val frame = FrameLayout(this)
         root.addView(frame, lp(0, MATCH, 0, 1f))
-        pages = listOf(buildHome(), buildLog(), buildSettings())
+        browser = BrowserPage(this)
+        pages = listOf(buildHome(), buildLog(), browser, buildSettings())
         for (p in pages) frame.addView(p, FrameLayout.LayoutParams(MATCH, MATCH))
 
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
         nav.setBackgroundColor(CARD)
-        val names = listOf("මුල් පිටුව", "ක්‍රියාකාරකම්", "සැකසුම්")
+        val names = listOf(t("nav_home"), t("nav_activity"), t("nav_browser"), t("nav_settings"))
         for (i in names.indices) {
-            val t = label(names[i], 13f, MUTED, true)
-            t.gravity = Gravity.CENTER
-            t.setPadding(0, dp(14), 0, dp(14))
-            t.setOnClickListener { showPage(i) }
-            navItems.add(t)
-            nav.addView(t, lp(0, 0, WRAP, 1f))
+            val nt = label(names[i], 12f, MUTED, true)
+            nt.gravity = Gravity.CENTER
+            nt.setPadding(0, dp(14), 0, dp(14))
+            nt.setOnClickListener { showPage(i) }
+            navItems.add(nt)
+            nav.addView(nt, lp(0, 0, WRAP, 1f))
         }
         root.addView(nav, lp(0, MATCH, WRAP))
 
@@ -184,13 +189,26 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        browser.resume()
         handler.post(ticker)
     }
 
     override fun onPause() {
         super.onPause()
+        browser.pause()
         handler.removeCallbacks(ticker)
         Stats.save(this)
+    }
+
+    override fun onDestroy() {
+        browser.destroyBrowser()
+        super.onDestroy()
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (page == 2 && browser.goBackIfPossible()) return
+        super.onBackPressed()
     }
 
     private fun showPage(n: Int) {
@@ -198,6 +216,7 @@ class MainActivity : Activity() {
         for (i in pages.indices) pages[i].visibility = if (i == n) View.VISIBLE else View.GONE
         for (i in navItems.indices) navItems[i].setTextColor(if (i == n) GREEN else MUTED)
         seenVersion = -1
+        if (n == 2) browser.ensureStarted()
     }
 
     // ---------- pages ----------
@@ -205,7 +224,7 @@ class MainActivity : Activity() {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
         c.addView(label("AdBlocker", 28f, TXT, true))
-        c.addView(label("ඔබේ ෆෝන් එකේ ඇඩ් නවත්වන්න", 14f, MUTED), lp(2))
+        c.addView(label(t("home_sub"), 14f, MUTED), lp(2))
 
         power = PowerButton(this)
         power.setOnClickListener { onToggle() }
@@ -222,7 +241,7 @@ class MainActivity : Activity() {
         c.addView(hint, lp(2))
 
         val s = card()
-        s.addView(label("බ්ලොක් කළ ඉල්ලීම්", 13f, MUTED))
+        s.addView(label(t("blocked_req"), 13f, MUTED))
         bigNum = label("0", 40f, RED, true)
         s.addView(bigNum, lp(2))
         val bar = LinearLayout(this)
@@ -241,26 +260,23 @@ class MainActivity : Activity() {
         allowedNum = label("0", 20f, GREEN, true)
         totalNum = label("0", 20f, TXT, true)
         pctNum = label("0%", 20f, RED, true)
-        row.addView(miniStat("අවසර ලත්", allowedNum), lp(0, 0, WRAP, 1f))
-        row.addView(miniStat("මුළු ඉල්ලීම්", totalNum), lp(0, 0, WRAP, 1f))
-        row.addView(miniStat("බ්ලොක් අනුපාතය", pctNum), lp(0, 0, WRAP, 1f))
+        row.addView(miniStat(t("allowed"), allowedNum), lp(0, 0, WRAP, 1f))
+        row.addView(miniStat(t("total_req"), totalNum), lp(0, 0, WRAP, 1f))
+        row.addView(miniStat(t("block_rate"), pctNum), lp(0, 0, WRAP, 1f))
         s.addView(row, lp(16))
         c.addView(s, lp(24))
 
         val l = card()
-        l.addView(label("ඇඩ් ලැයිස්තුව", 16f, TXT, true))
+        l.addView(label(t("ad_list"), 16f, TXT, true))
         listInfo = label("", 13f, MUTED)
         l.addView(listInfo, lp(6))
-        l.addView(pill("දැන් යාවත්කාලීන කරන්න", SLATE) { updateLists() }, lp(12))
+        l.addView(pill(t("update_now"), SLATE) { updateLists() }, lp(12))
         c.addView(l, lp(12))
 
         val tip = card()
-        tip.addView(label("ඇඩ් එකක් තවමත් පෙනෙනවාද?", 15f, TXT, true))
+        tip.addView(label(t("tip_title"), 15f, TXT, true))
         tip.addView(
-            label(
-                "ක්‍රියාකාරකම් පිටුවට ගොස් ඒ ඩොමේන් එක තට්ටු කරන්න. එය අවසර දුන්නේ ඇයි කියා පෙන්වයි. අවශ්‍ය නම් එතැනින්ම බ්ලොක් කළ හැක.",
-                13f, MUTED
-            ), lp(6)
+            label(t("tip_body"), 13f, MUTED), lp(6)
         )
         c.addView(tip, lp(12))
         return scrollPage(c)
@@ -270,25 +286,25 @@ class MainActivity : Activity() {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
         c.setPadding(dp(16), dp(20), dp(16), 0)
-        c.addView(label("ක්‍රියාකාරකම්", 24f, TXT, true))
-        c.addView(label("ඩොමේන් එකක් තට්ටු කර හේතුව බලන්න", 13f, MUTED), lp(2))
+        c.addView(label(t("act_title"), 24f, TXT, true))
+        c.addView(label(t("act_sub"), 13f, MUTED), lp(2))
 
         val chips = LinearLayout(this)
         chips.orientation = LinearLayout.HORIZONTAL
-        val names = listOf("සියල්ල", "බ්ලොක් වූ", "අවසර ලත්")
+        val names = listOf(t("chip_all"), t("chip_blocked"), t("chip_allowed"))
         for (i in names.indices) {
-            val t = label(names[i], 13f, TXT, true)
-            t.gravity = Gravity.CENTER
-            t.setPadding(dp(14), dp(8), dp(14), dp(8))
-            t.setOnClickListener {
+            val ct = label(names[i], 13f, TXT, true)
+            ct.gravity = Gravity.CENTER
+            ct.setPadding(dp(14), dp(8), dp(14), dp(8))
+            ct.setOnClickListener {
                 filter = i
                 styleChips()
                 reloadLog()
             }
-            chipViews.add(t)
+            chipViews.add(ct)
             val p = LinearLayout.LayoutParams(WRAP, WRAP)
             p.rightMargin = dp(8)
-            chips.addView(t, p)
+            chips.addView(ct, p)
         }
         c.addView(chips, lp(12))
         styleChips()
@@ -301,7 +317,7 @@ class MainActivity : Activity() {
         list.adapter = adapter
         list.setOnItemClickListener { _, _, pos, _ -> showEntry(shown[pos]) }
 
-        val empty = label("තවම ක්‍රියාකාරකම් නැත.\nආරක්ෂාව ක්‍රියාත්මක කර වෙබ් අඩවියක් බලන්න.", 14f, MUTED)
+        val empty = label(t("log_empty"), 14f, MUTED)
         empty.gravity = Gravity.CENTER
         val holder = FrameLayout(this)
         holder.addView(list, FrameLayout.LayoutParams(MATCH, MATCH))
@@ -314,40 +330,106 @@ class MainActivity : Activity() {
     private fun buildSettings(): View {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
-        c.addView(label("සැකසුම්", 24f, TXT, true))
-        c.addView(
-            domainCard("අවසර ලැයිස්තුව", "මෙම ඩොමේන් කිසිදා බ්ලොක් නොකරයි (උප ඩොමේන් ද)", "white"),
-            lp(16)
+        c.addView(label(t("set_title"), 24f, TXT, true))
+
+        // language
+        val lg = card()
+        lg.addView(label(t("lang_title"), 16f, TXT, true))
+        lg.addView(label(t("lang_desc"), 12f, MUTED), lp(4))
+        lg.addView(choiceRow(I18n.NAMES, I18n.lang) { i ->
+            if (i != I18n.lang) {
+                I18n.save(this, i)
+                recreate()
+            }
+        }, lp(10))
+        c.addView(lg, lp(16))
+
+        // protection level
+        val lv = card()
+        lv.addView(label(t("level_title"), 16f, TXT, true))
+        lv.addView(label(t("level_desc"), 12f, MUTED), lp(4))
+        lv.addView(
+            choiceRow(listOf(t("level_std"), t("level_strong")), Filter.level(this)) { i ->
+                if (i != Filter.level(this)) {
+                    prefs().edit().putInt("level", i).apply()
+                    refreshChoices()
+                    updateLists()
+                }
+            }.also { levelRow = it }, lp(10)
         )
-        c.addView(
-            domainCard("මගේ බ්ලොක් ලැයිස්තුව", "මෙම ඩොමේන් සැමවිටම බ්ලොක් කරයි", "custom"),
-            lp(12)
-        )
+        val doh = Switch(this)
+        doh.text = t("doh_switch")
+        doh.setTextColor(TXT)
+        doh.isChecked = prefs().getBoolean("doh", true)
+        doh.setOnCheckedChangeListener { _, ch -> prefs().edit().putBoolean("doh", ch).apply() }
+        lv.addView(doh, lp(12))
+        c.addView(lv, lp(12))
+
+        // browser shield
+        val bs = card()
+        bs.addView(label(t("shield_title"), 16f, TXT, true))
+        bs.addView(label(t("shield_desc"), 12f, MUTED), lp(4))
+        bs.addView(prefSwitch("br_cosmetic", t("br_cosmetic")), lp(10))
+        bs.addView(prefSwitch("br_anti", t("br_anti")), lp(8))
+        bs.addView(prefSwitch("br_popup", t("br_popup")), lp(8))
+        c.addView(bs, lp(12))
+
+        c.addView(domainCard(t("white_title"), t("white_desc"), "white"), lp(12))
+        c.addView(domainCard(t("custom_title"), t("custom_desc"), "custom"), lp(12))
 
         val g = card()
-        g.addView(label("ආරම්භය හා ඇප්", 16f, TXT, true))
+        g.addView(label(t("startup_title"), 16f, TXT, true))
         val sw = Switch(this)
-        sw.text = "ෆෝන් එක ඔන් වන විට ආරම්භ කරන්න"
+        sw.text = t("boot_switch")
         sw.setTextColor(TXT)
         sw.isChecked = prefs().getBoolean("boot", false)
         sw.setOnCheckedChangeListener { _, ch -> prefs().edit().putBoolean("boot", ch).apply() }
         g.addView(sw, lp(12))
-        g.addView(pill("ෆිල්ටර් නොකළ යුතු ඇප් තෝරන්න", SLATE) { pickApps() }, lp(12))
-        g.addView(pill("සංඛ්‍යා නැවත සකසන්න", SLATE) { confirmReset() }, lp(8))
+        g.addView(pill(t("pick_apps_btn"), SLATE) { pickApps() }, lp(12))
+        g.addView(pill(t("reset_btn"), SLATE) { confirmReset() }, lp(8))
         c.addView(g, lp(12))
 
         val tip = card()
-        tip.addView(label("ඇඩ් බ්ලොක් නොවෙනවා නම්", 16f, TXT, true))
-        tip.addView(
-            label(
-                "1. Settings → Private DNS → Off (හෝ Automatic) කරන්න.\n" +
-                    "2. Chrome → Settings → Privacy → Secure DNS → Off කරන්න.\n" +
-                    "3. YouTube, Facebook වැනි ඇඩ්ස් ඒවායේම ඩොමේන් එකෙන් එන නිසා මේ ක්‍රමයෙන් නවත්වන්න බැහැ.",
-                13f, MUTED
-            ), lp(8)
-        )
+        tip.addView(label(t("nw_title"), 16f, TXT, true))
+        tip.addView(label(t("nw_body"), 13f, MUTED), lp(8))
         c.addView(tip, lp(12))
         return scrollPage(c)
+    }
+
+    private var levelRow: LinearLayout? = null
+
+    private fun refreshChoices() {
+        val r = levelRow ?: return
+        styleChoice(r, Filter.level(this))
+    }
+
+    private fun styleChoice(row: LinearLayout, selected: Int) {
+        for (i in 0 until row.childCount) {
+            val v = row.getChildAt(i) as TextView
+            v.background = shape(if (i == selected) GREEN_DARK else SLATE, 12)
+        }
+    }
+
+    private fun choiceRow(labels: List<String>, selected: Int, onPick: (Int) -> Unit): LinearLayout {
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        for (i in labels.indices) {
+            val p = pill(labels[i], SLATE) { onPick(i) }
+            val q = LinearLayout.LayoutParams(0, WRAP, 1f)
+            if (i > 0) q.leftMargin = dp(8)
+            row.addView(p, q)
+        }
+        styleChoice(row, selected)
+        return row
+    }
+
+    private fun prefSwitch(key: String, text: String): Switch {
+        val sw = Switch(this)
+        sw.text = text
+        sw.setTextColor(TXT)
+        sw.isChecked = prefs().getBoolean(key, true)
+        sw.setOnCheckedChangeListener { _, ch -> prefs().edit().putBoolean(key, ch).apply() }
+        return sw
     }
 
     private fun domainCard(title: String, desc: String, key: String): LinearLayout {
@@ -369,7 +451,7 @@ class MainActivity : Activity() {
         input.background = shape(FIELD, 10)
         input.setPadding(dp(12), dp(10), dp(12), dp(10))
         row.addView(input, LinearLayout.LayoutParams(0, WRAP, 1f))
-        val add = pill("එක් කරන්න", GREEN_DARK) {
+        val add = pill(t("add_btn"), GREEN_DARK) {
             val d = input.text.toString().trim().lowercase()
             if (d.isNotEmpty()) {
                 modify(key, d, true)
@@ -390,7 +472,7 @@ class MainActivity : Activity() {
         holder.removeAllViews()
         val s = prefs().getStringSet(key, emptySet()) ?: emptySet()
         if (s.isEmpty()) {
-            holder.addView(label("(හිස්)", 13f, MUTED))
+            holder.addView(label(t("empty"), 13f, MUTED))
             return
         }
         for (d in s.sorted()) {
@@ -398,7 +480,7 @@ class MainActivity : Activity() {
             r.orientation = LinearLayout.HORIZONTAL
             r.gravity = Gravity.CENTER_VERTICAL
             r.addView(label(d, 14f, TXT), LinearLayout.LayoutParams(0, WRAP, 1f))
-            val x = label("ඉවත් කරන්න", 12f, RED, true)
+            val x = label(t("remove"), 12f, RED, true)
             x.setPadding(dp(8), dp(8), 0, dp(8))
             x.setOnClickListener { modify(key, d, false) }
             r.addView(x)
@@ -439,7 +521,7 @@ class MainActivity : Activity() {
         r.background = shape(CARD, 14)
         r.setPadding(dp(14), dp(12), dp(14), dp(12))
 
-        val badge = label(if (e.blocked) "බ්ලොක්" else "අවසර", 11f, WHITE, true)
+        val badge = label(if (e.blocked) t("badge_block") else t("badge_allow"), 11f, WHITE, true)
         badge.background = shape(if (e.blocked) RED else GREEN_DARK, 8)
         badge.setPadding(dp(8), dp(4), dp(8), dp(4))
         r.addView(badge)
@@ -448,7 +530,7 @@ class MainActivity : Activity() {
         col.orientation = LinearLayout.VERTICAL
         val name = if (e.count > 1) e.domain + "  ×" + e.count else e.domain
         col.addView(label(name, 14f, TXT, true))
-        col.addView(label(e.reason, 12f, MUTED), lp(2))
+        col.addView(label(t(e.reason), 12f, MUTED), lp(2))
         val cp = LinearLayout.LayoutParams(0, WRAP, 1f)
         cp.leftMargin = dp(12)
         cp.rightMargin = dp(8)
@@ -460,45 +542,45 @@ class MainActivity : Activity() {
 
     private fun showEntry(e: LogEntry) {
         val sb = StringBuilder()
-        sb.append(if (e.blocked) "තත්ත්වය: බ්ලොක් කළා\n" else "තත්ත්වය: අවසර දුන්නා\n")
-        sb.append("හේතුව: ").append(e.reason).append("\n")
-        if (e.rule.isNotEmpty()) sb.append("ගැලපුණු රීතිය: ").append(e.rule).append("\n")
+        sb.append(t("status_label")).append(": ")
+            .append(if (e.blocked) t("blocked_word") else t("allowed_word")).append("\n")
+        sb.append(t("reason_label")).append(": ").append(t(e.reason)).append("\n")
+        if (e.rule.isNotEmpty()) sb.append(t("rule_label")).append(": ").append(e.rule).append("\n")
         sb.append("\n")
         when (e.reason) {
-            Reason.NONE -> sb.append(
-                "මෙම ඩොමේන් එක කිසිම ඇඩ් ලැයිස්තුවක නොමැති නිසා සාමාන්‍ය අඩවියක් ලෙස සලකා අවසර දුන්නා. මෙය ඇඩ් එකක් නම් 'බ්ලොක් කරන්න' ඔබන්න."
-            )
-            Reason.WHITE -> sb.append("ඔබම අවසර දුන් ඩොමේන් එකක් නිසා බ්ලොක් නොකළා.")
-            Reason.CUSTOM -> sb.append("ඔබම බ්ලොක් ලැයිස්තුවට දැමූ ඩොමේන් එකක්.")
-            Reason.DOH -> sb.append("බ්‍රවුසරය ඇඩ් බ්ලොක් මග හැර යාම වැළැක්වීමට මෙම DNS සේවාව නවත්වා ඇත.")
-            else -> sb.append("මෙය ඇඩ්/ට්‍රැකර් ලැයිස්තුවක ඇත. නිවැරදි අඩවියක් කැඩෙනවා නම් 'අවසර දෙන්න' ඔබන්න.")
+            Reason.NONE -> sb.append(t("d_none"))
+            Reason.WHITE -> sb.append(t("d_white"))
+            Reason.CUSTOM -> sb.append(t("d_custom"))
+            Reason.DOH -> sb.append(t("d_doh"))
+            Reason.PATTERN -> sb.append(t("d_pattern"))
+            else -> sb.append(t("d_list"))
         }
         val b = AlertDialog.Builder(this)
             .setTitle(e.domain)
             .setMessage(sb.toString())
-            .setNegativeButton("වසන්න", null)
+            .setNegativeButton(t("close"), null)
         if (e.blocked) {
             if (e.reason == Reason.CUSTOM) {
-                b.setPositiveButton("ලැයිස්තුවෙන් ඉවත් කරන්න") { _, _ ->
+                b.setPositiveButton(t("btn_unlist")) { _, _ ->
                     modify("custom", e.rule, false)
-                    toast("සුරැකිණි")
+                    toast(t("saved"))
                 }
             } else {
-                b.setPositiveButton("අවසර දෙන්න") { _, _ ->
+                b.setPositiveButton(t("btn_allow")) { _, _ ->
                     modify("white", e.domain, true)
-                    toast("සුරැකිණි")
+                    toast(t("saved"))
                 }
             }
         } else {
             if (e.reason == Reason.WHITE) {
-                b.setPositiveButton("අවසරය ඉවත් කරන්න") { _, _ ->
+                b.setPositiveButton(t("btn_unallow")) { _, _ ->
                     modify("white", e.rule, false)
-                    toast("සුරැකිණි")
+                    toast(t("saved"))
                 }
             } else {
-                b.setPositiveButton("බ්ලොක් කරන්න") { _, _ ->
+                b.setPositiveButton(t("btn_block")) { _, _ ->
                     modify("custom", e.domain, true)
-                    toast("සුරැකිණි")
+                    toast(t("saved"))
                 }
             }
         }
@@ -529,21 +611,21 @@ class MainActivity : Activity() {
     private fun updateLists() {
         if (updating) return
         updating = true
-        toast("ඇඩ් ලැයිස්තු යාවත්කාලීන වෙමින්...")
+        toast(t("updating"))
         Thread {
             val n = Filter.update(this)
             updating = false
             runOnUiThread {
-                toast(if (n > 0) "යාවත්කාලීන විය: ඩොමේන් $n" else "යාවත්කාලීන කළ නොහැකි විය (අන්තර්ජාලය පරීක්ෂා කරන්න)")
+                toast(if (n > 0) t("updated").replace("{n}", n.toString()) else t("update_fail"))
             }
         }.start()
     }
 
     private fun confirmReset() {
         AlertDialog.Builder(this)
-            .setMessage("සංඛ්‍යා සහ ක්‍රියාකාරකම් ඉතිහාසය මකන්නද?")
-            .setPositiveButton("ඔව්") { _, _ -> Stats.reset(this) }
-            .setNegativeButton("එපා", null)
+            .setMessage(t("reset_confirm"))
+            .setPositiveButton(t("yes")) { _, _ -> Stats.reset(this) }
+            .setNegativeButton(t("no"), null)
             .show()
     }
 
@@ -559,15 +641,15 @@ class MainActivity : Activity() {
         val names = apps.map { it.second }.toTypedArray()
         val checked = BooleanArray(apps.size) { cur.contains(apps[it].first) }
         AlertDialog.Builder(this)
-            .setTitle("ෆිල්ටර් නොකරන ඇප් (ඇඩ් බ්ලොක් නොවේ)")
+            .setTitle(t("pick_title"))
             .setMultiChoiceItems(names, checked) { _, which, isChecked ->
                 if (isChecked) cur.add(apps[which].first) else cur.remove(apps[which].first)
             }
-            .setPositiveButton("සුරකින්න") { _, _ ->
+            .setPositiveButton(t("save")) { _, _ ->
                 prefs().edit().putStringSet("bypass", cur).apply()
-                toast("ආරක්ෂාව OFF කර නැවත ON කරන්න")
+                toast(t("restart_toast"))
             }
-            .setNegativeButton("අවලංගු", null)
+            .setNegativeButton(t("cancel"), null)
             .show()
     }
 
@@ -582,24 +664,24 @@ class MainActivity : Activity() {
     private fun refresh() {
         val on = AdVpnService.running
         power.on = on
-        status.text = if (on) "ආරක්ෂාව ක්‍රියාත්මකයි" else "ආරක්ෂාව නවතා ඇත"
+        status.text = if (on) t("status_on") else t("status_off")
         status.setTextColor(if (on) GREEN else MUTED)
-        hint.text = if (on) "බොත්තම ඔබා නවත්වන්න" else "බොත්තම ඔබා ක්‍රියාත්මක කරන්න"
+        hint.text = if (on) t("hint_on") else t("hint_off")
 
         val b = Stats.blocked.get()
-        val t = Stats.total.get()
-        val a = Math.max(0, t - b)
+        val tot = Stats.total.get()
+        val a = Math.max(0, tot - b)
         bigNum.text = "$b"
         allowedNum.text = "$a"
-        totalNum.text = "$t"
-        pctNum.text = (if (t == 0) 0 else b * 100 / t).toString() + "%"
+        totalNum.text = "$tot"
+        pctNum.text = (if (tot == 0) 0 else b * 100 / tot).toString() + "%"
         setWeight(barRed, b.toFloat())
         setWeight(barGreen, a.toFloat())
 
         val up = prefs().getLong("updated", 0L)
-        val upText = if (up == 0L) "තවම නැත (ඇතුළත ලැයිස්තුව පමණි)"
+        val upText = if (up == 0L) t("list_never")
         else SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(up))
-        listInfo.text = "ඩොමේන් ${Filter.count} ක් බ්ලොක් ලැයිස්තුවේ ඇත\nයාවත්කාලීන කළේ: $upText"
+        listInfo.text = t("list_info").replace("{n}", Filter.count.toString()).replace("{d}", upText)
 
         if (page == 1 && Stats.version.get() != seenVersion) {
             seenVersion = Stats.version.get()

@@ -5,11 +5,13 @@ import java.util.concurrent.ConcurrentLinkedDeque
 import java.util.concurrent.atomic.AtomicInteger
 
 object Reason {
-    const val LIST = "ඇඩ් ලැයිස්තුවේ ඇත"
-    const val CUSTOM = "ඔබේ බ්ලොක් ලැයිස්තුවේ ඇත"
-    const val DOH = "ආරක්ෂිත DNS මග හැරීම නවත්වන ලදී"
-    const val WHITE = "ඔබේ අවසර ලැයිස්තුවේ ඇත"
-    const val NONE = "කිසිම ඇඩ් ලැයිස්තුවක නැත"
+    // These are I18n keys; translate with I18n.t(reason) when displaying.
+    const val LIST = "r_list"
+    const val CUSTOM = "r_custom"
+    const val DOH = "r_doh"
+    const val WHITE = "r_white"
+    const val NONE = "r_none"
+    const val PATTERN = "r_pattern"
 }
 
 class LogEntry(

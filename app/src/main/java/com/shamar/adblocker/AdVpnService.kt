@@ -28,6 +28,7 @@ class AdVpnService : VpnService() {
 
     override fun onCreate() {
         super.onCreate()
+        I18n.load(this)
         Stats.init(this)
     }
 
@@ -52,8 +53,8 @@ class AdVpnService : VpnService() {
         )
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "ab")
         else Notification.Builder(this)
-        return b.setContentTitle("AdBlocker ක්‍රියාත්මකයි")
-            .setContentText("ඇඩ් බ්ලොක් කරමින් පවතී")
+        return b.setContentTitle(I18n.t("notif_title"))
+            .setContentText(I18n.t("notif_text"))
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentIntent(pi)
             .setOngoing(true)
@@ -141,7 +142,7 @@ class AdVpnService : VpnService() {
         if (qEnd > dns.size) return
         val domain = sb.toString().lowercase()
 
-        val verdict = decide(domain)
+        val verdict = Filter.decide(this, domain)
         val t = Stats.total.incrementAndGet()
         if (verdict.blocked) Stats.blocked.incrementAndGet()
         Stats.add(verdict)
@@ -180,32 +181,6 @@ class AdVpnService : VpnService() {
                 }
             }
         }
-    }
-
-    private fun decide(domain: String): LogEntry {
-        val prefs = getSharedPreferences("ab", MODE_PRIVATE)
-        val white = prefs.getStringSet("white", emptySet()) ?: emptySet()
-        val custom = prefs.getStringSet("custom", emptySet()) ?: emptySet()
-        val list = Filter.domains
-        val now = System.currentTimeMillis()
-
-        var x = domain
-        while (true) {
-            if (white.contains(x)) return LogEntry(now, domain, false, Reason.WHITE, x)
-            val i = x.indexOf('.')
-            if (i < 0) break
-            x = x.substring(i + 1)
-        }
-        x = domain
-        while (true) {
-            if (custom.contains(x)) return LogEntry(now, domain, true, Reason.CUSTOM, x)
-            if (Filter.DOH.contains(x)) return LogEntry(now, domain, true, Reason.DOH, x)
-            if (list.contains(x)) return LogEntry(now, domain, true, Reason.LIST, x)
-            val i = x.indexOf('.')
-            if (i < 0) break
-            x = x.substring(i + 1)
-        }
-        return LogEntry(now, domain, false, Reason.NONE, "")
     }
 
     private fun wrap(req: ByteArray, ihl: Int, dns: ByteArray): ByteArray {
