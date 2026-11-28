@@ -8,13 +8,13 @@ object I18n {
     const val EN = 1
     const val TA = 2
 
-    @Volatile var lang = SI
+    @Volatile var lang = EN
 
     val NAMES = listOf("සිංහල", "English", "தமிழ்")
 
     fun load(ctx: Context) {
-        lang = ctx.getSharedPreferences("ab", Context.MODE_PRIVATE).getInt("lang", SI)
-        if (lang < 0 || lang > 2) lang = SI
+        lang = ctx.getSharedPreferences("ab", Context.MODE_PRIVATE).getInt("lang", EN)
+        if (lang < 0 || lang > 2) lang = EN
     }
 
     fun save(ctx: Context, l: Int) {
