@@ -128,6 +128,16 @@ object I18n {
             "It is in an ad/tracker list. If a good site breaks, tap 'Allow'.",
             "இது விளம்பர/டிராக்கர் லிஸ்ட்டில் உள்ளது. நல்ல சைட் வேலை செய்யாவிட்டால் 'அனுமதி' என்பதைத் தட்டுங்கள்."
         ),
+        "r_keyword" to arrayOf(
+            "Family safe mode: gambling / adult නමක් තියෙනවා",
+            "Family safe mode: gambling / adult name",
+            "Family safe mode: gambling / adult பெயர்"
+        ),
+        "d_keyword" to arrayOf(
+            "මේ domain නමේ gambling හෝ adult site එකකට අයිති වචනයක් තියෙනවා, ඒ නිසා Family safe mode එකෙන් block කළා. අලුත් mirror domains වුනත් මේකෙන් අල්ලනවා.",
+            "This domain name contains a word used by gambling or adult sites, so Family safe mode blocked it. This also catches new mirror domains.",
+            "இந்த டொமைன் பெயரில் gambling அல்லது adult தளங்கள் பயன்படுத்தும் சொல் உள்ளது, அதனால் Family safe mode தடுத்தது. புதிய mirror டொமைன்களையும் இது பிடிக்கும்."
+        ),
         "d_pattern" to arrayOf(
             "මේ රික්වෙස්ට් එකේ URL එක සාමාන්‍ය ඇඩ් එකක රටාවකට ගැලපුණා.",
             "The URL of this request matched a typical ad pattern.",

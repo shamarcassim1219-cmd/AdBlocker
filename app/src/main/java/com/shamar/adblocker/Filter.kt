@@ -16,7 +16,9 @@ object Filter {
         "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
         "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
         "https://adaway.org/hosts.txt",
-        "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext"
+        "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=0&mimetype=plaintext",
+        // pop-up / redirect ad networks
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/hosts/popupads.txt"
     )
 
     // Extra, larger lists used by the "Strong" level
@@ -29,7 +31,17 @@ object Filter {
     private val FAMILY_SOURCES = listOf(
         "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts",
         "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/hosts/nsfw.txt",
-        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/hosts/gambling.txt"
+        "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/hosts/gambling.txt",
+        "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/gambling/hosts"
+    )
+
+    // Family safe mode: any domain containing one of these words is blocked, so new mirror
+    // domains of betting / adult sites (1xbet changes domains constantly) are caught too.
+    private val FAMILY_KEYWORDS = listOf(
+        "1xbet", "1xbit", "1xslot", "xbet", "22bet", "melbet", "mostbet", "linebet", "betwinner",
+        "megapari", "parimatch", "bet365", "betway", "betfair", "betano", "pin-up", "casino",
+        "porn", "xvideos", "xnxx", "xhamster", "redtube", "youporn", "xxx", "hentai", "brazzers",
+        "sexcam", "camgirl"
     )
 
     // DoH providers: blocking them forces browsers to fall back to the normal (filtered) DNS.
@@ -81,7 +93,7 @@ object Filter {
     private fun sources(ctx: Context): List<String> {
         var l = BASE_SOURCES
         if (level(ctx) == LEVEL_STRONG) l = l + STRONG_SOURCES
-        if (ctx.getSharedPreferences("ab", Context.MODE_PRIVATE).getBoolean("family", false)) {
+        if (ctx.getSharedPreferences("ab", Context.MODE_PRIVATE).getBoolean("family", true)) {
             l = l + FAMILY_SOURCES
         }
         return l
@@ -134,6 +146,10 @@ object Filter {
             val i = x.indexOf('.')
             if (i < 0) break
             x = x.substring(i + 1)
+        }
+        if (prefs.getBoolean("family", true)) {
+            val lower = domain.lowercase()
+            for (k in FAMILY_KEYWORDS) if (lower.contains(k)) return LogEntry(now, domain, true, Reason.KEYWORD, k)
         }
         if (url != null) {
             val hit = patternHit(url, prefs.getInt("level", LEVEL_STANDARD) == LEVEL_STRONG)

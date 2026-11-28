@@ -409,7 +409,7 @@ class MainActivity : Activity() {
         val fam = Switch(this)
         fam.text = t("family_switch")
         fam.setTextColor(TXT)
-        fam.isChecked = prefs().getBoolean("family", false)
+        fam.isChecked = prefs().getBoolean("family", true)
         fam.setOnCheckedChangeListener { _, ch ->
             prefs().edit().putBoolean("family", ch).apply()
             updateLists()
@@ -659,6 +659,7 @@ class MainActivity : Activity() {
             Reason.CUSTOM -> sb.append(t("d_custom"))
             Reason.DOH -> sb.append(t("d_doh"))
             Reason.PATTERN -> sb.append(t("d_pattern"))
+            Reason.KEYWORD -> sb.append(t("d_keyword"))
             else -> sb.append(t("d_list"))
         }
         val b = AlertDialog.Builder(this)
