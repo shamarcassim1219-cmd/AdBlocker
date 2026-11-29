@@ -2,16 +2,11 @@ package com.shamar.adblocker
 
 import android.app.Activity
 import android.app.AlertDialog
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.net.VpnService
-import android.provider.Settings
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -44,8 +39,6 @@ class MainActivity : Activity() {
     private val TXT = 0xFFE5E7EB.toInt()
     private val MUTED = 0xFF94A3B8.toInt()
     private val WHITE = 0xFFFFFFFF.toInt()
-    private val GLASS_BLOB_1 = 0xFF22C55E.toInt()
-    private val GLASS_BLOB_2 = 0xFF6366F1.toInt()
     private val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
     private val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
@@ -63,7 +56,6 @@ class MainActivity : Activity() {
     private lateinit var allowedNum: TextView
     private lateinit var totalNum: TextView
     private lateinit var pctNum: TextView
-    private lateinit var savedNum: TextView
     private lateinit var listInfo: TextView
     private lateinit var barRed: View
     private lateinit var barGreen: View
@@ -107,27 +99,6 @@ class MainActivity : Activity() {
         return g
     }
 
-    /** Frosted-glass surface: translucent fill + soft light border, used for cards/pills. */
-    private fun glass(radius: Int, tint: Int = WHITE, fillAlpha: Int = 0x24, strokeAlpha: Int = 0x40): GradientDrawable {
-        val g = GradientDrawable()
-        g.setColor((tint and 0x00FFFFFF) or (fillAlpha shl 24))
-        g.cornerRadius = dp(radius).toFloat()
-        g.setStroke(dp(1), (0xFFFFFF and 0x00FFFFFF) or (strokeAlpha shl 24))
-        return g
-    }
-
-    /** A soft radial glow used behind content to give the frosted background depth. */
-    private fun blob(color: Int): GradientDrawable {
-        val g = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf((color and 0x00FFFFFF) or (0x55 shl 24), (color and 0x00FFFFFF) or 0x00000000)
-        )
-        g.gradientType = GradientDrawable.RADIAL_GRADIENT
-        g.gradientRadius = dp(220).toFloat()
-        g.shape = GradientDrawable.OVAL
-        return g
-    }
-
     private fun label(s: String, size: Float, color: Int, bold: Boolean = false): TextView {
         val t = TextView(this)
         t.text = s
@@ -146,7 +117,7 @@ class MainActivity : Activity() {
     private fun card(): LinearLayout {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
-        c.background = glass(20)
+        c.background = shape(CARD, 18)
         c.setPadding(dp(18), dp(16), dp(18), dp(16))
         return c
     }
@@ -154,7 +125,7 @@ class MainActivity : Activity() {
     private fun pill(text: String, color: Int, onClick: () -> Unit): TextView {
         val t = label(text, 14f, WHITE, true)
         t.gravity = Gravity.CENTER
-        t.background = glass(16, color, fillAlpha = 0x55, strokeAlpha = 0x70)
+        t.background = shape(color, 12)
         t.setPadding(dp(16), dp(12), dp(16), dp(12))
         t.setOnClickListener { onClick() }
         return t
@@ -183,34 +154,17 @@ class MainActivity : Activity() {
 
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF0B1220.toInt(), 0xFF151033.toInt(), 0xFF0B1220.toInt())
-        )
+        root.setBackgroundColor(BG)
 
         val frame = FrameLayout(this)
         root.addView(frame, lp(0, MATCH, 0, 1f))
-
-        // decorative glow blobs behind the pages, for a frosted-glass look
-        val blobTop = View(this)
-        blobTop.background = blob(GLASS_BLOB_1)
-        frame.addView(blobTop, FrameLayout.LayoutParams(dp(300), dp(300)).also {
-            it.topMargin = dp(-80); it.marginStart = dp(-60)
-        })
-        val blobBottom = View(this)
-        blobBottom.background = blob(GLASS_BLOB_2)
-        frame.addView(blobBottom, FrameLayout.LayoutParams(dp(300), dp(300)).also {
-            it.gravity = Gravity.BOTTOM or Gravity.END
-            it.bottomMargin = dp(-100); it.marginEnd = dp(-80)
-        })
-
         browser = BrowserPage(this)
         pages = listOf(buildHome(), buildLog(), browser, buildSettings())
         for (p in pages) frame.addView(p, FrameLayout.LayoutParams(MATCH, MATCH))
 
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
-        nav.background = glass(0, fillAlpha = 0xB0, strokeAlpha = 0x30)
+        nav.setBackgroundColor(CARD)
         val names = listOf(t("nav_home"), t("nav_activity"), t("nav_browser"), t("nav_settings"))
         for (i in names.indices) {
             val nt = label(names[i], 12f, MUTED, true)
@@ -223,11 +177,7 @@ class MainActivity : Activity() {
         root.addView(nav, lp(0, MATCH, WRAP))
 
         setContentView(root)
-        if (!License.isLicensed(this)) {
-            setContentView(buildLicenseGate())
-        } else {
-            showPage(0)
-        }
+        showPage(0)
 
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 2)
@@ -239,7 +189,6 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        syncLockSwitch()
         browser.resume()
         handler.post(ticker)
     }
@@ -268,63 +217,6 @@ class MainActivity : Activity() {
         for (i in navItems.indices) navItems[i].setTextColor(if (i == n) GREEN else MUTED)
         seenVersion = -1
         if (n == 2) browser.ensureStarted()
-    }
-
-    // ---------- license gate ----------
-    private fun buildLicenseGate(): View {
-        val c = LinearLayout(this)
-        c.orientation = LinearLayout.VERTICAL
-        c.setBackgroundColor(BG)
-        c.gravity = Gravity.CENTER
-
-        val inner = LinearLayout(this)
-        inner.orientation = LinearLayout.VERTICAL
-        inner.background = glass(20)
-        inner.setPadding(dp(24), dp(24), dp(24), dp(24))
-
-        inner.addView(label("AdBlocker", 26f, TXT, true))
-        inner.addView(label(t("lic_title"), 14f, MUTED), lp(6))
-
-        val input = EditText(this)
-        input.hint = t("lic_hint")
-        input.setHintTextColor(MUTED)
-        input.setTextColor(TXT)
-        input.background = shape(FIELD, 10)
-        input.setPadding(dp(14), dp(12), dp(14), dp(12))
-        inner.addView(input, lp(18))
-
-        val status = label("", 12f, RED)
-        inner.addView(status, lp(8))
-
-        val btn = pill(t("lic_activate"), GREEN_DARK) {}
-        btn.gravity = Gravity.CENTER
-        inner.addView(btn, lp(14))
-
-        btn.setOnClickListener {
-            val key = input.text.toString()
-            if (key.isBlank()) {
-                status.text = t("lic_empty")
-                return@setOnClickListener
-            }
-            btn.isEnabled = false
-            status.setTextColor(MUTED)
-            status.text = t("lic_checking")
-            Thread {
-                val ok = License.check(this, key)
-                handler.post {
-                    btn.isEnabled = true
-                    if (ok) {
-                        recreate()
-                    } else {
-                        status.setTextColor(RED)
-                        status.text = t("lic_invalid")
-                    }
-                }
-            }.start()
-        }
-
-        c.addView(inner, lp(0, dp(320), WRAP).also { it.gravity = Gravity.CENTER })
-        return c
     }
 
     // ---------- pages ----------
@@ -372,10 +264,6 @@ class MainActivity : Activity() {
         row.addView(miniStat(t("total_req"), totalNum), lp(0, 0, WRAP, 1f))
         row.addView(miniStat(t("block_rate"), pctNum), lp(0, 0, WRAP, 1f))
         s.addView(row, lp(16))
-        s.addView(label(t("data_saved"), 13f, MUTED), lp(18))
-        savedNum = label("0 KB", 22f, GREEN, true)
-        s.addView(savedNum, lp(2))
-        s.addView(label(t("data_saved_note"), 11f, MUTED), lp(2))
         c.addView(s, lp(24))
 
         val l = card()
@@ -448,42 +336,12 @@ class MainActivity : Activity() {
         val lg = card()
         lg.addView(label(t("lang_title"), 16f, TXT, true))
         lg.addView(label(t("lang_desc"), 12f, MUTED), lp(4))
-        val langAdapter = object : android.widget.ArrayAdapter<String>(
-            this, android.R.layout.simple_spinner_item, I18n.NAMES
-        ) {
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val v = super.getView(position, convertView, parent) as TextView
-                v.setTextColor(TXT)
-                v.textSize = 16f
-                return v
+        lg.addView(choiceRow(I18n.NAMES, I18n.lang) { i ->
+            if (i != I18n.lang) {
+                I18n.save(this, i)
+                recreate()
             }
-
-            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val v = super.getDropDownView(position, convertView, parent) as TextView
-                v.setTextColor(TXT)
-                v.textSize = 16f
-                v.setPadding(dp(16), dp(14), dp(16), dp(14))
-                return v
-            }
-        }
-        langAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        val langSpinner = android.widget.Spinner(this)
-        langSpinner.adapter = langAdapter
-        langSpinner.setSelection(I18n.lang)
-        langSpinner.background = shape(SLATE, 12)
-        langSpinner.setPopupBackgroundDrawable(shape(CARD, 12))
-        langSpinner.setPadding(dp(8), dp(8), dp(8), dp(8))
-        langSpinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                if (pos != I18n.lang) {
-                    I18n.save(this@MainActivity, pos)
-                    recreate()
-                }
-            }
-
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
-        }
-        lg.addView(langSpinner, lp(10))
+        }, lp(10))
         c.addView(lg, lp(16))
 
         // protection level
@@ -507,38 +365,6 @@ class MainActivity : Activity() {
         lv.addView(doh, lp(12))
         c.addView(lv, lp(12))
 
-        // family safe mode + upstream DNS
-        val ex = card()
-        ex.addView(label(t("extra_title"), 16f, TXT, true))
-        val fam = Switch(this)
-        fam.text = t("family_switch")
-        fam.setTextColor(TXT)
-        fam.isChecked = prefs().getBoolean("family", true)
-        fam.setOnCheckedChangeListener { _, ch ->
-            prefs().edit().putBoolean("family", ch).apply()
-            updateLists()
-        }
-        ex.addView(fam, lp(10))
-        ex.addView(label(t("family_desc"), 12f, MUTED), lp(4))
-        ex.addView(pill(t("clear_dns_btn"), SLATE) { openChromeDns() }, lp(10))
-        ex.addView(label(t("clear_dns_desc"), 12f, MUTED), lp(4))
-        ex.addView(label(t("dns_title"), 14f, TXT, true), lp(14))
-        ex.addView(label(t("dns_desc"), 12f, MUTED), lp(4))
-        ex.addView(
-            choiceRow(listOf("Cloudflare", "Google", "Quad9", "AdGuard"), prefs().getInt("dns", 0)) { i ->
-                prefs().edit().putInt("dns", i).apply()
-                dnsRow?.let { styleChoice(it, i) }
-            }.also { dnsRow = it }, lp(8)
-        )
-        c.addView(ex, lp(12))
-
-        // data saver
-        val dsv = card()
-        dsv.addView(label(t("ds_title"), 16f, TXT, true))
-        dsv.addView(label(t("ds_desc"), 12f, MUTED), lp(4))
-        dsv.addView(prefSwitch("br_saver", t("ds_browser"), false), lp(10))
-        c.addView(dsv, lp(12))
-
         // browser shield
         val bs = card()
         bs.addView(label(t("shield_title"), 16f, TXT, true))
@@ -550,22 +376,6 @@ class MainActivity : Activity() {
 
         c.addView(domainCard(t("white_title"), t("white_desc"), "white"), lp(12))
         c.addView(domainCard(t("custom_title"), t("custom_desc"), "custom"), lp(12))
-
-        // uninstall protection (device admin)
-        val lk = card()
-        lk.addView(label(t("lock_title"), 16f, TXT, true))
-        lockSwitch.text = t("lock_switch")
-        lockSwitch.setTextColor(TXT)
-        lockSwitch.setOnCheckedChangeListener(null)
-        lockSwitch.isChecked = isAdminOn()
-        syncLockSwitch()
-        (lockSwitch.parent as? ViewGroup)?.removeView(lockSwitch)
-        lk.addView(lockSwitch, lp(10))
-        lk.addView(label(t("lock_desc"), 12f, MUTED), lp(4))
-        (lockNote.parent as? ViewGroup)?.removeView(lockNote)
-        lk.addView(lockNote, lp(8))
-        syncLockSwitch()
-        c.addView(lk, lp(12))
 
         val g = card()
         g.addView(label(t("startup_title"), 16f, TXT, true))
@@ -586,69 +396,7 @@ class MainActivity : Activity() {
         return scrollPage(c)
     }
 
-    private val lockSwitch by lazy { Switch(this) }
-
-    private val lockNote by lazy { label(t("lock_on_note"), 12f, MUTED) }
-
-    private fun syncLockSwitch() {
-        val on = isAdminOn()
-        lockSwitch.setOnCheckedChangeListener(null)
-        lockSwitch.isChecked = on
-        // Once protection is on, the in-app switch is greyed out and cannot be turned off here.
-        lockSwitch.isEnabled = !on
-        lockSwitch.alpha = if (on) 0.4f else 1f
-        lockNote.visibility = if (on) View.VISIBLE else View.GONE
-        lockSwitch.setOnCheckedChangeListener { _, ch ->
-            if (ch && !isAdminOn()) {
-                val i = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                i.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent())
-                i.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, t("lock_why"))
-                startActivity(i)
-            } else if (!ch && isAdminOn()) {
-                (getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager)
-                    .removeActiveAdmin(adminComponent())
-            }
-        }
-    }
-
-    /** Finds whichever app currently handles web links, regardless of which browser the phone uses. */
-    private fun defaultBrowserPackage(): String? {
-        return try {
-            val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
-            val info = packageManager.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY)
-            info?.activityInfo?.packageName
-        } catch (e: Exception) {
-            null
-        }
-    }
-
-    private fun openChromeDns() {
-        val pkg = defaultBrowserPackage()
-        if (pkg == null) {
-            toast(t("clear_dns_fail"))
-            return
-        }
-        // chrome://net-internals only exists in real Chrome, and other Chromium browsers
-        // (Brave, UC, Via, etc) reject it with ERR_FAILED - so instead this opens that
-        // browser's own "App info" screen, where Storage > Clear cache works the same way
-        // on every browser without needing to know which one is installed.
-        try {
-            val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            i.data = Uri.parse("package:$pkg")
-            startActivity(i)
-            toast(t("clear_dns_toast"))
-        } catch (e: Exception) {
-            toast(t("clear_dns_fail"))
-        }
-    }
-
-    private fun adminComponent() = ComponentName(this, AdminReceiver::class.java)
-
-    private fun isAdminOn(): Boolean =
-        (getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager).isAdminActive(adminComponent())
-
     private var levelRow: LinearLayout? = null
-    private var dnsRow: LinearLayout? = null
 
     private fun refreshChoices() {
         val r = levelRow ?: return
@@ -675,11 +423,11 @@ class MainActivity : Activity() {
         return row
     }
 
-    private fun prefSwitch(key: String, text: String, def: Boolean = true): Switch {
+    private fun prefSwitch(key: String, text: String): Switch {
         val sw = Switch(this)
         sw.text = text
         sw.setTextColor(TXT)
-        sw.isChecked = prefs().getBoolean(key, def)
+        sw.isChecked = prefs().getBoolean(key, true)
         sw.setOnCheckedChangeListener { _, ch -> prefs().edit().putBoolean(key, ch).apply() }
         return sw
     }
@@ -805,7 +553,6 @@ class MainActivity : Activity() {
             Reason.CUSTOM -> sb.append(t("d_custom"))
             Reason.DOH -> sb.append(t("d_doh"))
             Reason.PATTERN -> sb.append(t("d_pattern"))
-            Reason.KEYWORD -> sb.append(t("d_keyword"))
             else -> sb.append(t("d_list"))
         }
         val b = AlertDialog.Builder(this)
@@ -914,15 +661,6 @@ class MainActivity : Activity() {
         }
     }
 
-    // Rough average size of what one blocked ad/tracker request would have downloaded.
-    private val AVG_BLOCKED_BYTES = 20_000L
-
-    private fun fmtBytes(n: Long): String = when {
-        n >= 1_000_000_000L -> String.format(Locale.US, "%.2f GB", n / 1_000_000_000.0)
-        n >= 1_000_000L -> String.format(Locale.US, "%.1f MB", n / 1_000_000.0)
-        else -> (n / 1000).toString() + " KB"
-    }
-
     private fun refresh() {
         val on = AdVpnService.running
         power.on = on
@@ -937,7 +675,6 @@ class MainActivity : Activity() {
         allowedNum.text = "$a"
         totalNum.text = "$tot"
         pctNum.text = (if (tot == 0) 0 else b * 100 / tot).toString() + "%"
-        savedNum.text = fmtBytes(b.toLong() * AVG_BLOCKED_BYTES)
         setWeight(barRed, b.toFloat())
         setWeight(barGreen, a.toFloat())
 

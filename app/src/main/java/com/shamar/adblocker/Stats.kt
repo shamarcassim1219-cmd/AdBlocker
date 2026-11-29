@@ -12,7 +12,6 @@ object Reason {
     const val WHITE = "r_white"
     const val NONE = "r_none"
     const val PATTERN = "r_pattern"
-    const val KEYWORD = "r_keyword"
 }
 
 class LogEntry(

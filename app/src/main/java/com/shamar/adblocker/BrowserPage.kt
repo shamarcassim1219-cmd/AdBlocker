@@ -200,29 +200,13 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         Filter.ensureLoaded(ctx)
         val e = Filter.decide(ctx, host, u.toString())
         Stats.total.incrementAndGet()
-        if (!e.blocked) {
-            val accept = r.requestHeaders?.get("Accept") ?: ""
-            if (prefs.getBoolean("br_saver", false) && isHeavy(u, accept)) return stub(u, accept)
-            return null
-        }
+        if (!e.blocked) return null
         Stats.blocked.incrementAndGet()
         Stats.add(e)
         pageBlocked.incrementAndGet()
         ui.removeCallbacks(infoRun)
         ui.postDelayed(infoRun, 300)
         return stub(u, r.requestHeaders?.get("Accept") ?: "")
-    }
-
-    // Images, video, audio and web fonts: the big data eaters on mobile
-    private fun isHeavy(u: Uri, accept: String): Boolean {
-        val a = accept.lowercase()
-        if (a.contains("text/html")) return false // pages and iframes advertise image types too
-        if (a.startsWith("image/") || a.contains("image/webp") || a.contains("image/apng") ||
-            a.contains("image/*") || a.startsWith("video/") || a.startsWith("audio/")) return true
-        val p = (u.path ?: "").lowercase()
-        val exts = listOf(".jpg", ".jpeg", ".png", ".gif", ".webp", ".mp4", ".webm", ".m3u8", ".mp3",
-            ".woff", ".woff2", ".ttf", ".otf")
-        return exts.any { p.endsWith(it) }
     }
 
     private fun countBlocked(e: LogEntry) {
