@@ -165,18 +165,29 @@ class MainActivity : Activity() {
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
         nav.setBackgroundColor(CARD)
+        nav.setPadding(dp(8), dp(8), dp(8), dp(8))
         val names = listOf(t("nav_home"), t("nav_activity"), t("nav_browser"), t("nav_settings"))
         for (i in names.indices) {
-            val nt = label(names[i], 12f, MUTED, true)
+            val nt = label(names[i], 13f, MUTED, true)
             nt.gravity = Gravity.CENTER
-            nt.setPadding(0, dp(14), 0, dp(14))
+            nt.setPadding(0, dp(12), 0, dp(12))
             nt.setOnClickListener { showPage(i) }
             navItems.add(nt)
-            nav.addView(nt, lp(0, 0, WRAP, 1f))
+            val q = lp(0, 0, WRAP, 1f)
+            q.leftMargin = dp(3)
+            q.rightMargin = dp(3)
+            nav.addView(nt, q)
         }
         root.addView(nav, lp(0, MATCH, WRAP))
 
         setContentView(root)
+        // keep the content out of the status / navigation bars on every Android version
+        root.setOnApplyWindowInsetsListener { v, insets ->
+            @Suppress("DEPRECATION")
+            v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            insets
+        }
         showPage(0)
 
         if (Build.VERSION.SDK_INT >= 33) {
@@ -214,7 +225,10 @@ class MainActivity : Activity() {
     private fun showPage(n: Int) {
         page = n
         for (i in pages.indices) pages[i].visibility = if (i == n) View.VISIBLE else View.GONE
-        for (i in navItems.indices) navItems[i].setTextColor(if (i == n) GREEN else MUTED)
+        for (i in navItems.indices) {
+            navItems[i].setTextColor(if (i == n) GREEN else MUTED)
+            navItems[i].background = if (i == n) shape(0x2622C55E, 12) else null
+        }
         seenVersion = -1
         if (n == 2) browser.ensureStarted()
     }

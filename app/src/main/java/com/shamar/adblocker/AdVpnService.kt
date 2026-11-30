@@ -5,7 +5,12 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.VpnService
+import android.system.Os
+import android.system.OsConstants
+import android.system.StructPollfd
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import java.io.FileInputStream
@@ -19,7 +24,42 @@ class AdVpnService : VpnService() {
 
     companion object {
         @Volatile var running = false
-        val UPSTREAM = arrayOf("1.1.1.1", "8.8.8.8")
+        // Fallback DNS servers; the DNS servers of the real network are tried first
+        val FALLBACK = arrayOf("1.1.1.1", "8.8.8.8", "9.9.9.9")
+        // Addresses from the TEST-NET-1 block (RFC 5737): they can never clash with a real network
+        const val VPN_ADDR = "192.0.2.2"
+        const val VPN_DNS = "192.0.2.1"
+    }
+
+    @Volatile private var dnsList: List<String> = emptyList()
+    @Volatile private var dnsStamp = 0L
+
+    /** DNS servers of the real (non-VPN) network. Some carriers block 1.1.1.1 / 8.8.8.8, their own DNS always works. */
+    @Suppress("DEPRECATION")
+    private fun refreshDns() {
+        val out = ArrayList<String>()
+        try {
+            val cm = getSystemService(ConnectivityManager::class.java)
+            for (n in cm.allNetworks) {
+                val caps = cm.getNetworkCapabilities(n) ?: continue
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) continue
+                if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) continue
+                val lp = cm.getLinkProperties(n) ?: continue
+                for (a in lp.dnsServers) {
+                    val h = a.hostAddress ?: continue
+                    if (!h.contains(':') && !out.contains(h)) out.add(h)
+                }
+            }
+        } catch (e: Exception) {
+        }
+        for (f in FALLBACK) if (!out.contains(f)) out.add(f)
+        dnsList = out
+        dnsStamp = System.currentTimeMillis()
+    }
+
+    private fun servers(): List<String> {
+        if (System.currentTimeMillis() - dnsStamp > 10_000) refreshDns()
+        return dnsList
     }
 
     private var tun: ParcelFileDescriptor? = null
@@ -64,25 +104,26 @@ class AdVpnService : VpnService() {
     private fun startVpn() {
         try { startForeground(1, buildNotification()) } catch (e: Exception) {}
         if (running) return
+        refreshDns()
         val b = Builder()
             .setSession("AdBlocker")
-            .addAddress("10.0.0.2", 32)
-            .addDnsServer("10.0.0.1")
-            .addRoute("10.0.0.1", 32)
+            .setMtu(1500)
+            .addAddress(VPN_ADDR, 32)
+            .addDnsServer(VPN_DNS)
+            .addRoute(VPN_DNS, 32)
         val prefs = getSharedPreferences("ab", MODE_PRIVATE)
         for (pkg in prefs.getStringSet("bypass", emptySet()) ?: emptySet()) {
             try { b.addDisallowedApplication(pkg) } catch (e: Exception) {}
         }
-        tun = b.establish()
+        tun = try { b.establish() } catch (e: Exception) { null }
         if (tun == null) {
             stopSelf()
             return
         }
         running = true
-        thread = Thread {
-            Filter.ensureLoaded(this)
-            loop()
-        }.also { it.start() }
+        // the block list loads in the background: DNS works at once, blocking starts when it is ready
+        Thread { Filter.ensureLoaded(this) }.start()
+        thread = Thread { loop() }.also { it.start() }
     }
 
     private fun stopVpn() {
@@ -106,15 +147,25 @@ class AdVpnService : VpnService() {
 
     private fun loop() {
         val fd = tun ?: return
-        val input = FileInputStream(fd.fileDescriptor)
-        val output = FileOutputStream(fd.fileDescriptor)
+        val tunFd = fd.fileDescriptor
+        val input = FileInputStream(tunFd)
+        val output = FileOutputStream(tunFd)
         val buf = ByteArray(32767)
-        try {
-            while (running) {
+        val pfd = StructPollfd()
+        pfd.fd = tunFd
+        pfd.events = OsConstants.POLLIN.toShort()
+        val arr = arrayOf(pfd)
+        while (running && tun != null) {
+            try {
+                // wait for a packet (1 s at most, so "running" is checked): no busy loop, no stuck thread
+                pfd.revents = 0
+                if (Os.poll(arr, 1000) <= 0) continue
                 val n = input.read(buf)
                 if (n > 0) handle(buf.copyOf(n), output)
+            } catch (e: Exception) {
+                if (!running || tun == null) break
+                try { Thread.sleep(100) } catch (x: InterruptedException) { break }
             }
-        } catch (e: Exception) {
         }
     }
 
@@ -122,7 +173,13 @@ class AdVpnService : VpnService() {
         if (p.size < 28) return
         if ((p[0].toInt() shr 4) != 4) return
         val ihl = (p[0].toInt() and 0x0F) * 4
-        if (p[9].toInt() != 17) return
+        val proto = p[9].toInt() and 0xff
+        if (proto == 6) {
+            // nothing listens on TCP here (DNS-over-TLS probe of Android "Private DNS"): refuse at once so it falls back fast
+            tcpReset(p, ihl, out)
+            return
+        }
+        if (proto != 17) return
         if (p.size < ihl + 8) return
         val dstPort = ((p[ihl + 2].toInt() and 0xff) shl 8) or (p[ihl + 3].toInt() and 0xff)
         if (dstPort != 53) return
@@ -157,30 +214,89 @@ class AdVpnService : VpnService() {
         } else {
             pool.execute {
                 var resp: ByteArray? = null
-                for (up in UPSTREAM) {
+                var idx = 0
+                for (up in servers()) {
                     try {
                         val s = DatagramSocket()
                         try {
                             protect(s)
-                            s.soTimeout = 3000
+                            s.soTimeout = if (idx == 0) 2500 else 2000
                             s.send(DatagramPacket(dns, dns.size, InetAddress.getByName(up), 53))
                             val rb = ByteArray(4096)
                             val rp = DatagramPacket(rb, rb.size)
                             s.receive(rp)
-                            resp = rb.copyOf(rp.length)
+                            // answer must belong to this query
+                            if (rp.length >= 12 && rb[0] == dns[0] && rb[1] == dns[1]) resp = rb.copyOf(rp.length)
                         } finally {
                             s.close()
                         }
                     } catch (e: Exception) {
                     }
+                    idx++
                     if (resp != null) break
                 }
-                val r = resp
-                if (r != null) {
-                    try { synchronized(out) { out.write(wrap(p, ihl, r)) } } catch (e: Exception) {}
+                val r = resp ?: dns.copyOfRange(0, qEnd).also {
+                    // nobody answered: tell the app now (SERVFAIL) instead of leaving it waiting
+                    it[2] = 0x81.toByte(); it[3] = 0x82.toByte()
+                    it[6] = 0; it[7] = 0; it[8] = 0; it[9] = 0; it[10] = 0; it[11] = 0
                 }
+                try { synchronized(out) { out.write(wrap(p, ihl, r)) } } catch (e: Exception) {}
             }
         }
+    }
+
+    private fun checksum(b: ByteArray, off: Int, len: Int, init: Int = 0): Int {
+        var sum = init
+        var i = off
+        while (i + 1 < off + len) {
+            sum += ((b[i].toInt() and 0xff) shl 8) or (b[i + 1].toInt() and 0xff)
+            i += 2
+        }
+        if (len % 2 == 1) sum += (b[off + len - 1].toInt() and 0xff) shl 8
+        while (sum shr 16 != 0) sum = (sum and 0xffff) + (sum shr 16)
+        return sum.inv() and 0xffff
+    }
+
+    private fun u32(b: ByteArray, o: Int): Long =
+        ((b[o].toLong() and 0xff) shl 24) or ((b[o + 1].toLong() and 0xff) shl 16) or
+            ((b[o + 2].toLong() and 0xff) shl 8) or (b[o + 3].toLong() and 0xff)
+
+    private fun put32(b: ByteArray, o: Int, v: Long) {
+        b[o] = (v shr 24).toByte(); b[o + 1] = (v shr 16).toByte()
+        b[o + 2] = (v shr 8).toByte(); b[o + 3] = v.toByte()
+    }
+
+    /** Answers a TCP packet with RST so the sender gives up immediately. */
+    private fun tcpReset(p: ByteArray, ihl: Int, out: FileOutputStream) {
+        if (p.size < ihl + 20) return
+        val flags = p[ihl + 13].toInt() and 0xff
+        if (flags and 0x04 != 0) return                       // already a RST
+        val dataOff = ((p[ihl + 12].toInt() and 0xf0) shr 4) * 4
+        val payload = (p.size - ihl - dataOff).coerceAtLeast(0)
+        val r = ByteArray(40)
+        r[0] = 0x45; r[3] = 40; r[8] = 64; r[9] = 6
+        System.arraycopy(p, 16, r, 12, 4)
+        System.arraycopy(p, 12, r, 16, 4)
+        val ic = checksum(r, 0, 20)
+        r[10] = (ic shr 8).toByte(); r[11] = ic.toByte()
+        r[20] = p[ihl + 2]; r[21] = p[ihl + 3]
+        r[22] = p[ihl]; r[23] = p[ihl + 1]
+        if (flags and 0x10 != 0) {
+            put32(r, 24, u32(p, ihl + 8))                     // seq = their ack
+            r[33] = 0x04                                      // RST
+        } else {
+            val syn = if (flags and 0x03 != 0) 1 else 0
+            put32(r, 28, (u32(p, ihl + 4) + payload + syn) and 0xffffffffL)
+            r[33] = 0x14                                      // RST + ACK
+        }
+        r[32] = 0x50
+        // TCP checksum with pseudo header
+        var pseudo = 0
+        for (k in 12 until 20 step 2) pseudo += ((r[k].toInt() and 0xff) shl 8) or (r[k + 1].toInt() and 0xff)
+        pseudo += 6 + 20
+        val tc = checksum(r, 20, 20, pseudo)
+        r[36] = (tc shr 8).toByte(); r[37] = tc.toByte()
+        try { synchronized(out) { out.write(r) } } catch (e: Exception) {}
     }
 
     private fun wrap(req: ByteArray, ihl: Int, dns: ByteArray): ByteArray {

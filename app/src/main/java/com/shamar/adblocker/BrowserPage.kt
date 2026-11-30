@@ -20,6 +20,8 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.LinearLayout
 import android.widget.TextView
 import java.io.ByteArrayInputStream
@@ -43,6 +45,7 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
     private val web = WebView(ctx)
     private val urlBox = EditText(ctx)
     private val info = TextView(ctx)
+    private val loading = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal)
     private val pageBlocked = AtomicInteger(0)
     private val ui = Handler(Looper.getMainLooper())
     private var started = false
@@ -85,6 +88,15 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         return t
     }
 
+    private fun iconBtn(res: Int, onClick: () -> Unit): ImageView {
+        val v = ImageView(ctx)
+        v.setImageResource(res)
+        v.scaleType = ImageView.ScaleType.CENTER
+        v.background = box(SLATE, 12)
+        v.setOnClickListener { onClick() }
+        return v
+    }
+
     init {
         orientation = VERTICAL
         setBackgroundColor(BG)
@@ -92,10 +104,10 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
         val bar = LinearLayout(ctx)
         bar.orientation = HORIZONTAL
         bar.gravity = Gravity.CENTER_VERTICAL
-        bar.setPadding(dp(8), dp(10), dp(8), dp(8))
+        bar.setPadding(dp(10), dp(10), dp(10), dp(8))
 
-        val gap = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).also { it.leftMargin = dp(6) } }
-        bar.addView(btn("←") { if (web.canGoBack()) web.goBack() })
+        val gap = { LinearLayout.LayoutParams(dp(44), dp(44)).also { it.leftMargin = dp(6) } }
+        bar.addView(iconBtn(R.drawable.ic_back) { if (web.canGoBack()) web.goBack() }, LinearLayout.LayoutParams(dp(44), dp(44)))
         urlBox.hint = I18n.t("br_hint")
         urlBox.setHintTextColor(MUTED)
         urlBox.setTextColor(TXT)
@@ -110,12 +122,17 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
                 true
             } else false
         }
-        val up = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        val up = LinearLayout.LayoutParams(0, dp(44), 1f)
         up.leftMargin = dp(6)
         bar.addView(urlBox, up)
-        bar.addView(btn("→") { go(urlBox.text.toString()) }, gap())
-        bar.addView(btn("⟳") { web.reload() }, gap())
+        bar.addView(iconBtn(R.drawable.ic_go) { go(urlBox.text.toString()) }, gap())
+        bar.addView(iconBtn(R.drawable.ic_reload) { web.reload() }, gap())
         addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        loading.max = 100
+        loading.progressDrawable.setTint(0xFF22C55E.toInt())
+        loading.visibility = GONE
+        addView(loading, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)))
 
         setupWebView()
         addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -180,6 +197,8 @@ class BrowserPage(private val ctx: Context) : LinearLayout(ctx) {
             override fun onProgressChanged(view: WebView, newProgress: Int) {
                 // the document may be replaced after onPageStarted, so inject again while it loads
                 if (newProgress in 5..95) inject()
+                loading.progress = newProgress
+                loading.visibility = if (newProgress in 1..99) VISIBLE else GONE
             }
         }
     }
